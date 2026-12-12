@@ -109,21 +109,30 @@ def main() -> None:
     alias_hits = 0
     for d in drugs:
         name = d["name"]
-        ar = aliases.get(name, "")
+        raw_alias = aliases.get(name, "")
+        if isinstance(raw_alias, list):
+            ar = raw_alias[0] if raw_alias else ""
+            synonyms = raw_alias[1:]
+        else:
+            ar = raw_alias
+            synonyms = []
         if ar:
             alias_hits += 1
         code = atc_by_drug.get(d["id"], "")
         rows = atc_rows.get(d["id"], [])
         cls = rows[1][1] if len(rows) > 2 else (rows[1][1] if len(rows) > 1 else "")
         c = counts[d["id"]]
-        out_drugs.append({
+        entry = {
             "i": d["id"],
             "n": name,
             "ar": ar,
             "a": code,
             "c": cls,
             "k": [c[0], c[1], c[2], c[3]],
-        })
+        }
+        if synonyms:
+            entry["s"] = synonyms
+        out_drugs.append(entry)
 
     (OUT / "drugs").mkdir(exist_ok=True)
     for d in drugs:

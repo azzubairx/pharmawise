@@ -34,7 +34,7 @@
   function drugLink(id) {
     const d = byId.get(id);
     if (!d) return "";
-    const hay = (d.n + " " + (d.ar || "")).toLowerCase();
+    const hay = (d.n + " " + (d.ar || "") + " " + (d.s || []).join(" ")).toLowerCase();
     if (filter && !hay.includes(filter)) return "";
     return `<a class="atc-drug" href="interactions.html?drug=${encodeURIComponent(d.n)}">
       <span class="ltr">${d.n}</span>${d.ar ? `<span class="atc-ar">${d.ar}</span>` : ""}
@@ -83,7 +83,7 @@
     let n = 0;
     for (const id of node.drugs) {
       const d = byId.get(id);
-      if (d && (d.n + " " + (d.ar || "")).toLowerCase().includes(filter)) n++;
+      if (d && (d.n + " " + (d.ar || "") + " " + (d.s || []).join(" ")).toLowerCase().includes(filter)) n++;
     }
     for (const key in node.children) n += linkCount(node.children[key]);
     return n;

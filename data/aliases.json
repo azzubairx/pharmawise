@@ -1,6 +1,12 @@
 {
-  "Acetaminophen": "باراسيتامول",
-  "Acetylsalicylic acid": "حمض الأسيتيل ساليسيليك",
+  "Acetaminophen": [
+    "باراسيتامول",
+    "أسيتامينوفين"
+  ],
+  "Acetylsalicylic acid": [
+    "حمض الأسيتيل ساليسيليك",
+    "أسبرين"
+  ],
   "Ibuprofen": "إيبوبروفين",
   "Diclofenac": "ديكلوفيناك",
   "Naproxen": "نابروكسين",
@@ -36,7 +42,11 @@
   "Telmisartan": "تيلميسارتان",
   "Irbesartan": "إربيسارتان",
   "Hydrochlorothiazide": "هيدروكلوروثيازيد",
-  "Furosemide": "فوروسيميد",
+  "Furosemide": [
+    "فوروسيميد",
+    "فروروسيميد",
+    "لازيكس"
+  ],
   "Spironolactone": "سبيرونولاكتون",
   "Indapamide": "إنداباميد",
   "Atorvastatin": "أتورفاستاتين",
@@ -88,7 +98,9 @@
   "Sulfasalazine": "سولفاسالازين",
   "Lactulose": "لاكتولوز",
   "Bisacodyl": "بيساكوديل",
-  "Amoxicillin": "أموكسيسيلين",
+  "Amoxicillin": [
+    "أموكسيسيلين"
+  ],
   "Azithromycin": "أزيثرومايسين",
   "Clarithromycin": "كلاريثروميسين",
   "Erythromycin": "إريثروميسين",
@@ -192,8 +204,14 @@
   "Magnesium sulfate": "كبريتات المغنيسيوم",
   "Sodium bicarbonate": "بيكربونات الصوديوم",
   "Ethanol": "إيثانول",
-  "Epinephrine": "إبينفرين",
-  "Norepinephrine": "نورإبينفرين",
+  "Epinephrine": [
+    "إبينفرين",
+    "أدرينالين"
+  ],
+  "Norepinephrine": [
+    "نورإبينفرين",
+    "نورأدرينالين"
+  ],
   "Dopamine": "دوبامين",
   "Dobutamine": "دوبوتامين",
   "Atropine": "أتروبين",
@@ -202,8 +220,33 @@
   "Acetylcysteine": "أسيتيل سيستئين",
   "Hydroxyzine": "هيدروكسيزين",
   "Oxybutynin": "أوكسي بوتينين",
-  "Dextrose, unspecified form": "دكستروز",
+  "Dextrose, unspecified form": [
+    "دكستروز",
+    "غلوكوز",
+    "سكر العنب"
+  ],
   "Ferrous sulfate anhydrous": "كبريتات الحديدوز",
   "Mesalazine": "ميسالامين",
-  "Tenofovir disoproxil": "تينوفوفير"
+  "Tenofovir disoproxil": "تينوفوفير",
+  "Cyanocobalamin": [
+    "سيانوكوبالامين",
+    "فيتامين ب12"
+  ],
+  "Cholecalciferol": [
+    "كوليكالسيفيرول",
+    "فيتامين د3"
+  ],
+  "Ascorbic acid": [
+    "حمض الأسكوربيك",
+    "فيتامين ج"
+  ],
+  "Vitamin A": [
+    "فيتامين أ"
+  ],
+  "Vitamin D": [
+    "فيتامين د"
+  ],
+  "Vitamin E": [
+    "فيتامين ه"
+  ]
 }

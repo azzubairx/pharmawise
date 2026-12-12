@@ -65,9 +65,10 @@
 
 ```json
 { "i": "DDInter90", "n": "Amprenavir", "ar": "", "a": "J05AE05", "c": "Protease inhibitors", "k": [194, 277, 37, 4] }
+{ "i": "DDInter20", "n": "Acetylsalicylic acid", "ar": "حمض الأسيتيل ساليسيليك", "s": ["أسبرين"], "a": "B01AC06", "c": "Platelet aggregation inhibitors excl. heparin", "k": [53, 246, 45, 346] }
 ```
 
-`k` هي عدادات الشدة: شديد، متوسط، خفيف، غير محدد.
+`k` هي عدادات الشدة: شديد، متوسط، خفيف، غير محدد. و`s` مرادفات عربية اختيارية تُستخدم في البحث.
 
 `data/drugs/DDInter90.json`:
 

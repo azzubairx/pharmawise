@@ -90,6 +90,7 @@ const PharmaWise = (() => {
             i: d.i,
             n: d.n,
             ar: d.ar || "",
+            s: d.s || [],
             a: d.a || "",
             c: d.c || "",
             k: d.k || [0, 0, 0, 0],
@@ -114,12 +115,14 @@ const PharmaWise = (() => {
     const out = [];
     for (const d of index || []) {
       const nameL = d.name.toLowerCase();
-      const arN = d.ar ? normalizeAr(d.ar) : "";
+      const arNames = [d.ar, ...(d.s || [])].filter(Boolean).map(normalizeAr);
       let score = -1;
       if (hasAr) {
-        if (arN && arN === qa) score = 98;
-        else if (arN && arN.startsWith(qa)) score = 78;
-        else if (arN && arN.includes(qa)) score = 52;
+        for (const arN of arNames) {
+          if (arN === qa) score = Math.max(score, 98);
+          else if (arN.startsWith(qa)) score = Math.max(score, 78);
+          else if (arN.includes(qa)) score = Math.max(score, 52);
+        }
       } else {
         if (nameL === q) score = 100;
         else if (nameL.startsWith(q)) score = 80;

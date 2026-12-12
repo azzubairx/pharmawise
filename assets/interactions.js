@@ -34,6 +34,7 @@
       state.byId.set(d.i, d);
       state.byName.set(d.n.toLowerCase(), d);
       if (d.ar) state.byName.set(d.ar, d);
+      (d.s || []).forEach((alias) => state.byName.set(alias, d));
     });
 
     wireTabs();
