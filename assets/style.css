@@ -620,6 +620,8 @@ table.data tbody tr:hover { background: #fbf7ee; }
   .section-head { flex-direction: column; align-items: flex-start; gap: .4rem; }
   .search-box input { font-size: 1rem; }
   .footer-grid { grid-template-columns: 1fr; }
+  table.data { min-width: 0; font-size: .86rem; }
+  table.data th, table.data td { padding: .5rem .55rem; }
 }
 
 @media print {
@@ -949,6 +951,7 @@ table.drug-table td:nth-child(3) .chip {
   border-top: 1px dashed var(--line);
   padding-top: .8rem;
 }
+table.data.blank-table { min-width: 0; }
 .blank-table td { height: 2.4rem; }
 .blank-table th { width: 20%; vertical-align: middle; }
 
@@ -962,7 +965,6 @@ table.drug-table td:nth-child(3) .chip {
 
 @media (max-width: 640px) {
 
-  .table-wrap { overflow-x: visible; }
   table.drug-table { min-width: 0; width: 100%; font-size: 1rem; }
   .drug-table thead { display: none; }
   .drug-table, .drug-table tbody { display: block; width: 100%; }
