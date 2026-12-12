@@ -475,6 +475,8 @@ section { padding-block: clamp(2rem, 4vw, 3.2rem); }
 
 /* ---------- Tables ---------- */
 
+.scroll-hint { display: none; }
+
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-2); }
 table.data {
   width: 100%;
@@ -594,7 +596,7 @@ table.data tbody tr:hover { background: #fbf7ee; }
 .stack > * + * { margin-top: 1rem; }
 
 @media (max-width: 900px) {
-  .hero-grid { grid-template-columns: 1fr; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card, .card:nth-child(4), .card:nth-child(5) { grid-column: span 1; }
   .stat-band { grid-template-columns: repeat(2, 1fr); }
@@ -620,8 +622,23 @@ table.data tbody tr:hover { background: #fbf7ee; }
   .section-head { flex-direction: column; align-items: flex-start; gap: .4rem; }
   .search-box input { font-size: 1rem; }
   .footer-grid { grid-template-columns: 1fr; }
-  table.data { min-width: 0; font-size: .86rem; }
-  table.data th, table.data td { padding: .5rem .55rem; }
+  .scroll-hint { display: block; margin: 0 0 .5rem; font-size: .76rem; color: var(--ink-3); }
+  table.data { min-width: 0; font-size: .86rem; table-layout: fixed; }
+  table.data th:first-child { width: 32%; }
+  table.data th, table.data td { padding: .5rem .55rem; overflow-wrap: break-word; }
+
+  /* Four or more columns cannot fit a phone without tearing names apart:
+     let those tables scroll inside their own card. */
+  .table-wrap:has(> table.data:not(.drug-table) th:nth-child(4)) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .table-wrap:has(> table.data:not(.drug-table) th:nth-child(4)) > table.data {
+    min-width: 560px;
+    table-layout: auto;
+    overflow-wrap: normal;
+  }
 }
 
 @media print {
@@ -808,7 +825,7 @@ table.drug-table td:nth-child(3) .chip {
 .atc-ar { color: var(--ink-3); font-size: .78rem; white-space: nowrap; }
 
 @media (max-width: 760px) {
-  .atc-toolbar { grid-template-columns: 1fr; }
+  .atc-toolbar { grid-template-columns: minmax(0, 1fr); }
   .atc-ar-name { display: none; }
   .atc-drugs { grid-template-columns: 1fr; padding-inline-start: 1.4rem; }
 }
@@ -965,6 +982,7 @@ table.data.blank-table { min-width: 0; }
 
 @media (max-width: 640px) {
 
+  .calc-grid { grid-template-columns: minmax(0, 1fr); }
   table.drug-table { min-width: 0; width: 100%; font-size: 1rem; }
   .drug-table thead { display: none; }
   .drug-table, .drug-table tbody { display: block; width: 100%; }
