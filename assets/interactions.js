@@ -191,7 +191,7 @@
         const other = state.byId.get(row[0]);
         if (!other) return "";
         return `<tr>
-          <td><a href="#" data-goto="${other.i}">${other.n}</a>${other.ar ? `<span class="muted small"> · ${other.ar}</span>` : ""}</td>
+          <td><a href="#" data-goto="${other.i}">${other.n}</a>${other.ar ? `<span class="muted small"><span class="sep"> · </span>${other.ar}</span>` : ""}</td>
           <td>${sevBadge(row[1])}</td>
           <td>${mechBadges(row[2]) || '<span class="muted small">—</span>'}</td>
           <td><a class="small" href="https://ddinter2.scbdd.com/server/interact/${row[3]}/" target="_blank" rel="noopener">التوثيق</a></td>
