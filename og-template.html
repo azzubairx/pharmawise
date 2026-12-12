@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+  :root {
+    --paper: #f6f1e6; --ink: #14263a; --ink2: #33445a; --brass: #a9782a; --line: #d9cdb4;
+    --serif: "Thmanyah Serif Display", "Thmanyah", serif;
+    --sans: "Thmanyah Sans", "Thmanyah", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    padding: 62px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  body::after {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(20,38,58,.055) 1px, transparent 1px);
+    background-size: 22px 22px;
+    pointer-events: none;
+  }
+  .top { display: flex; align-items: center; gap: 20px; position: relative; z-index: 1; }
+  .mark { width: 62px; height: 62px; }
+  .eyebrow { font-size: 15px; letter-spacing: .18em; color: #6d7c8d; }
+  h1 {
+    font-family: var(--serif); font-weight: 700;
+    font-size: 92px; line-height: 1; letter-spacing: -.02em;
+    direction: ltr; text-align: right; position: relative; z-index: 1;
+  }
+  h1 span { display: block; font-size: 33px; letter-spacing: 0; line-height: 1.4; margin-top: 14px; color: var(--ink2); font-family: var(--sans); font-weight: 400; }
+  .rule { height: 2px; background: var(--brass); width: 96px; margin: 26px 0 0; }
+  .bottom { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 1; }
+  .stats { display: flex; gap: 46px; }
+  .stat b { display: block; font-family: var(--serif); font-size: 34px; letter-spacing: -.01em; }
+  .stat span { font-size: 14px; color: #6d7c8d; }
+  .site { font-size: 15px; color: #6d7c8d; direction: ltr; }
+  .deco {
+    position: absolute; left: 62px; top: 130px; width: 400px; height: 400px;
+    opacity: .1; z-index: 0;
+  }
+</style>
+</head>
+<body>
+  <svg class="deco" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="86" cy="100" r="62" fill="none" stroke="#14263a" stroke-width="2"/>
+    <circle cx="114" cy="100" r="62" fill="none" stroke="#a9782a" stroke-width="2"/>
+  </svg>
+  <div class="top">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="19" cy="24" r="10.5" fill="none" stroke="#14263a" stroke-width="2.2"/>
+      <circle cx="29" cy="24" r="10.5" fill="none" stroke="#a9782a" stroke-width="2.2"/>
+    </svg>
+    <span class="eyebrow">مرجع الصيدلي للتداخلات الدوائية</span>
+  </div>
+
+  <div>
+    <h1>PharmaWise<span>كل تداخل دوائي، في مرجع واحد، بلغة الصيدلي.</span></h1>
+    <div class="rule"></div>
+  </div>
+
+  <div class="bottom">
+    <div class="stats">
+      <div class="stat"><b>2,290</b><span>دواءً مفهرسًا</span></div>
+      <div class="stat"><b>295,184</b><span>زوجًا دوائيًا</span></div>
+      <div class="stat"><b>51,003</b><span>تداخلًا شديدًا</span></div>
+    </div>
+    <span class="site">azzubair.ly/pharmawise</span>
+  </div>
+</body>
+</html>
