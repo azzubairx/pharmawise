@@ -180,7 +180,7 @@ def main() -> None:
         "edition": date.today().isoformat(),
         "source": "DDInter 2.0",
         "sourceUrl": "https://ddinter2.scbdd.com/",
-        "citation": "Li H, et al. DDInter 2.0: an enhanced drug interaction resource with expanded data coverage, new interaction types, and improved user interface. Nucleic Acids Res. 2025;53(D1):D1478-D1487. doi:10.1093/nar/gkae1053",
+        "citation": "Tian Y, Yi J, Wang N, Wu C, Peng J, Liu S, Yang G, Cao D. DDInter 2.0: an enhanced drug interaction resource with expanded data coverage, new interaction types, and improved user interface. Nucleic Acids Res. 2025;53(D1):D1356-D1362. doi:10.1093/nar/gkae726. PMID: 39180399",
         "license": "CC BY-NC-SA 4.0",
         "drugCount": len(drugs),
         "pairCount": len(pairs),
