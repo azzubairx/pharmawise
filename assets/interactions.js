@@ -9,7 +9,8 @@
     filters: { levels: new Set([3, 2, 1, 0]), mech: new Set(), text: "" },
     shown: 120,
     pairA: null,
-    pairB: null
+    pairB: null,
+    extras: null
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -18,7 +19,7 @@
   const LEVEL_CLASS = { 3: "major", 2: "moderate", 1: "minor", 0: "unknown" };
 
   function sevBadge(level) {
-    return `<span class="sev sev-${LEVEL_CLASS[level]}">${LEVEL_NAME[level]}</span>`;
+    return PharmaWise.sevChip(level);
   }
 
   function mechBadges(mask) {
@@ -32,6 +33,7 @@
     state.drugs = rows;
     rows.forEach((d, i) => {
       state.byId.set(d.i, d);
+      if (i === 0) window.PW_BY_ID = state.byId;
       state.byName.set(d.n.toLowerCase(), d);
       if (d.ar) state.byName.set(d.ar, d);
       (d.s || []).forEach((alias) => state.byName.set(alias, d));
@@ -106,14 +108,14 @@
     $("#drug-class").textContent = drug.c || "—";
     $("#drug-count").textContent = PharmaWise.num(drug.k[0] + drug.k[1] + drug.k[2] + drug.k[3]);
     const pairLink = $("#drug-pair-link");
-    if (pairLink) pairLink.href = `interactions.html?tab=pair&a=${encodeURIComponent(drug.n)}`;
+    if (pairLink) pairLink.href = `${PharmaWise.ROOT}interactions/?tab=pair&a=${encodeURIComponent(drug.n)}`;
     const srcLink = $("#drug-source-link");
     if (srcLink) srcLink.href = `https://ddinter2.scbdd.com/server/drug-detail/${drug.i}/`;
     $("#drug-counts").innerHTML =
-      `<span class="sev sev-major">${PharmaWise.num(drug.k[0])} شديد</span>
-       <span class="sev sev-moderate">${PharmaWise.num(drug.k[1])} متوسط</span>
-       <span class="sev sev-minor">${PharmaWise.num(drug.k[2])} خفيف</span>
-       <span class="sev sev-unknown">${PharmaWise.num(drug.k[3])} غير محدد</span>`;
+      PharmaWise.sevChip(3, PharmaWise.num(drug.k[0])) + " " +
+      PharmaWise.sevChip(2, PharmaWise.num(drug.k[1])) + " " +
+      PharmaWise.sevChip(1, PharmaWise.num(drug.k[2])) + " " +
+      PharmaWise.sevChip(0, PharmaWise.num(drug.k[3]));
 
     // header counters
     $("#f-major").textContent = PharmaWise.num(drug.k[0]);
@@ -121,11 +123,38 @@
     $("#f-minor").textContent = PharmaWise.num(drug.k[2]);
     $("#f-unknown").textContent = PharmaWise.num(drug.k[3]);
 
+    const extrasBox = $("#drug-extras");
+    if (extrasBox) { extrasBox.innerHTML = ""; extrasBox.hidden = true; }
+    const reportFields = { "الدواء": drug.n, "المعرّف": drug.i };
+    const report = $("#drug-report");
+    if (report) {
+      report.href = PharmaWise.reportUrl("خطأ في بيانات دواء", reportFields);
+      report.target = "_blank";
+      report.rel = "noopener";
+    }
+    const reportMail = $("#drug-report-mail");
+    if (reportMail) reportMail.href = PharmaWise.mailtoReport("خطأ في بيانات دواء", reportFields);
+    const printBtn = $("#drug-print");
+    if (printBtn) {
+      printBtn.disabled = true;
+      printBtn.onclick = () => PharmaWise.printDrugList(drug, state.rows, state.extras);
+    }
+
     $("#drug-body").innerHTML = `<tr><td colspan="4" class="muted">جارٍ تحميل التداخلات…</td></tr>`;
     try {
-      const rows = await fetch(`data/drugs/${drug.i}.json`).then((r) => r.json());
+      const [rows, extras] = await Promise.all([
+        fetch(`${PharmaWise.DATA}drugs/${drug.i}.json`).then((r) => r.json()),
+        fetch(`${PharmaWise.DATA}other/${drug.i}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      ]);
       state.rows = rows;
+      state.extras = extras;
+      if (printBtn) printBtn.disabled = false;
       drawRows();
+      if (extrasBox) {
+        const html = PharmaWise.renderDrugExtras(drug, extras);
+        extrasBox.innerHTML = html;
+        extrasBox.hidden = !html;
+      }
     } catch (err) {
       $("#drug-body").innerHTML = `<tr><td colspan="4">تعذر تحميل بيانات هذا الدواء. أعد المحاولة.</td></tr>`;
     }
@@ -238,9 +267,11 @@
     box.hidden = false;
     box.innerHTML = `<p class="muted">جارٍ الفحص…</p>`;
     try {
-      const [ra, rb] = await Promise.all([
-        fetch(`data/drugs/${a.i}.json`).then((r) => r.json()),
-        fetch(`data/drugs/${b.i}.json`).then((r) => r.json())
+      const [ra, rb, xa, xb] = await Promise.all([
+        fetch(`${PharmaWise.DATA}drugs/${a.i}.json`).then((r) => r.json()),
+        fetch(`${PharmaWise.DATA}drugs/${b.i}.json`).then((r) => r.json()),
+        fetch(`${PharmaWise.DATA}other/${a.i}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch(`${PharmaWise.DATA}other/${b.i}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
       ]);
       const hit = ra.find((row) => row[0] === b.i) || rb.find((row) => row[0] === a.i);
       if (!hit) {
@@ -250,15 +281,8 @@
           <p class="mb0">غياب التداخل من القاعدة لا يعني الأمان. راجع النشرة المعتمدة، واحتمال التداخل عبر مؤشرات غير مباشرة مثل CYP أو QT، وحالة المريض.</p>`;
         return;
       }
-      const level = hit[1];
-      const mechanisms = PharmaWise.mechanisms(hit[2]);
-      box.innerHTML = `
-        <div class="pair-head">${sevBadge(level)}</div>
-        <h3>${LEVEL_NAME[level]}: ${a.n} مع ${b.n}</h3>
-        <p class="mb0">${level === 3 ? "يُنصح بتجنب الجمع عادةً، أو بتدخل فوري وتعديل الخطة العلاجية." : level === 2 ? "يستلزم مراقبة سريرية أو مخبرية، أو تعديل الجرعة، أو اختيار بديل." : level === 1 ? "أثر سريري محدود، وقد يكفي التعريف به ومراقبة الأعراض." : "التداخل موثق دون تصنيف شدة في المصدر؛ يُعامل بحذر حتى تتوفر معلومة أدق."}</p>
-        <p class="mt1 small"><strong>الآلية:</strong> ${mechanisms.length ? mechanisms.map((m) => m.ar + " (" + m.en + ")").join("، ") : "غير محددة في السجل"}.</p>
-        <p class="small mb0"><a href="https://ddinter2.scbdd.com/server/interact/${hit[3]}/" target="_blank" rel="noopener">اقرأ التوثيق الكامل بالإنجليزية في DDInter ←</a></p>
-        <div class="mt1"><a class="btn btn-ghost btn-sm" href="interactions.html?drug=${encodeURIComponent(a.n)}">كل تداخلات ${a.n}</a></div>`;
+      box.innerHTML = PharmaWise.renderPair(a, b, hit, xa, xb);
+      PharmaWise.wirePairActions(box, a, b, hit, xa, xb);
     } catch (err) {
       box.innerHTML = `<p>تعذر إتمام الفحص. أعد المحاولة.</p>`;
     }

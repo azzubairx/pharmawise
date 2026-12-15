@@ -1,15 +1,27 @@
 {
   "name": "PharmaWise — مرجع الصيدلي للتداخلات الدوائية",
   "short_name": "PharmaWise",
-  "description": "مرجع صيدلاني عربي للتداخلات الدوائية والسلامة الدوائية.",
+  "description": "مرجع صيدلاني عربي للتداخلات الدوائية والسلامة الدوائية، يعمل دون اتصال بعد أول زيارة.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "id": "/pharmawise/",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#f6f1e6",
   "theme_color": "#f6f1e6",
+  "categories": ["medical", "health", "reference"],
   "icons": [
-    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "قاعدة التداخلات", "short_name": "التداخلات", "url": "./interactions/" },
+    { "name": "فاحص تعدد الأدوية", "short_name": "الفاحص", "url": "./checker/" },
+    { "name": "سجل التغييرات", "short_name": "التغييرات", "url": "./changelog/" }
   ]
 }

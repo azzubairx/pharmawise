@@ -1,0 +1,303 @@
+/* PharmaWise — interaction record renderer (pair sheet, drug extras, print). */
+(() => {
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+  const cut = (s, n) => {
+    const t = String(s || "").replace(/\s+/g, " ").trim();
+    if (t.length <= n) return t;
+    const slice = t.slice(0, n);
+    const stop = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("; "));
+    return (stop > n * 0.55 ? slice.slice(0, stop + 1) : slice) + "…";
+  };
+
+  function sev(level) { return PharmaWise.severity(level); }
+
+  function pregStatus(preg, cat) {
+    const t = String(preg || "").toLowerCase();
+    if (cat === "X") return { label: "مضاد استطباب في الحمل", key: "major" };
+    if (/contraindicat/.test(t)) return { label: "مضاد استطباب في الحمل", key: "major" };
+    if (cat === "D") return { label: "دليل على خطر جنيني", key: "major" };
+    if (/avoid|not recommended/.test(t) || cat === "C") return { label: "يُستعمل بحذر أو يُتجنب", key: "moderate" };
+    if (/no data|insufficient|not known|unknown/.test(t)) return { label: "بيانات غير كافية", key: "unknown" };
+    return { label: "تحذير موثق", key: "minor" };
+  }
+
+  function lactationStatus(lact) {
+    const t = String(lact || "").toLowerCase();
+    if (!t) return null;
+    if (/contraindicat/.test(t)) return { label: "مضاد استطباب في الإرضاع", key: "major" };
+    if (/not recommended|avoid|discontinue/.test(t)) return { label: "غير موصى به في الإرضاع", key: "moderate" };
+    if (/no data|insufficient|not known|unknown/.test(t)) return { label: "بيانات غير كافية", key: "unknown" };
+    return { label: "راجع بيانات الإرضاع", key: "minor" };
+  }
+
+  function sourceTag(x, y) {
+    const parts = [];
+    if (x && x.u) parts.push(`<a href="${esc(x.u)}" target="_blank" rel="noopener">الدليل الوطني الليبي للأدوية</a>`);
+    if (y && y.s) parts.push(`<a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${esc(y.s)}" target="_blank" rel="noopener">ملصق FDA على DailyMed</a>`);
+    return parts.join(" · ");
+  }
+
+  const EN_NOTE = "النص الإنجليزي مقتبس من المصدر كما هو، ولم تُعتمد ترجمة آلية لنص سريري.";
+
+  // ---- Pregnancy and lactation block -----------------------------------
+  function pregnancyBlock(x, y) {
+    const pregnancy = (x && x.p) || (y && y.p) || "";
+    if (!pregnancy) return "";
+    const cat = x && x.cat ? x.cat : "";
+    const status = pregStatus(pregnancy, cat);
+    const lactation = (y && y.l) || "";
+    const lact = lactationStatus(lactation);
+    const body = (x && x.p) || (y && y.p);
+    const tag = (x && x.p) ? (cat ? `فئة LNF ${esc(cat)}` : "الدليل الوطني الليبي") : "ملصق FDA";
+    return `
+      <section class="rec-section" id="rec-pregnancy">
+        <h3>الحمل والرضاعة <span class="preg-tag">${tag}</span></h3>
+        <div class="preg-card ${status.key === "major" ? "is-caution" : ""}">
+          <p><strong>${status.label}.</strong> ${lact ? `${lact.label}.` : ""}</p>
+          <div class="en-quote">${esc(cut(body, 320))}</div>
+          ${lactation ? `<div class="en-quote">${esc(cut(lactation, 220))}</div>` : ""}
+          <p class="src">${sourceTag(x, y)}</p>
+        </div>
+      </section>`;
+  }
+
+  // ---- Emergency action / antidote -------------------------------------
+  function emergencyGroup(title, items) {
+    const usable = items.filter((p) => p.y && p.y.o);
+    if (!usable.length) return "";
+    return `
+      <div class="emergency">
+        <h3><span aria-hidden="true">▲</span> ${esc(title)}</h3>
+        ${usable.map((p) => `
+          <div class="em-drug">${esc(p.name)}</div>
+          <div class="en-quote">${esc(cut(p.y.o, 420))}</div>
+          <p class="src">${sourceTag(null, p.y)}${p.y.d ? ` · نسخة الملصق ${esc(p.y.d)}` : ""}</p>`).join("")}
+        <p class="small">هذا نص الملصق الإنجليزي كما هو، وليس ترجمة. القرار السريري ووسائل العلاج تعتمد على الحالة والمكان.</p>
+      </div>`;
+  }
+
+  function emergencyBlock(pairs) {
+    if (!pairs.some((p) => p.y && p.y.o)) return "";
+    return `
+      <section class="rec-section" id="rec-emergency">
+        <h3>الإجراء أو الترياق الطارئ <span class="count">من قسم فرط الجرعة في ملصق FDA</span></h3>
+        ${emergencyGroup("عند ظهور سميّة هذا التداخل", pairs)}
+      </section>`;
+  }
+
+  // ---- Lists -----------------------------------------------------------
+  function dfiList(rows) {
+    if (!rows || !rows.length) return "";
+    return `
+      <section class="rec-section" id="rec-food">
+        <h3>تداخلات الغذاء <span class="count">${PharmaWise.arCount(rows.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
+        <p class="lede-sm">الطعام أو الشراب الذي يغيّر امتصاص الدواء أو استقلابه أو أثره. ${EN_NOTE}</p>
+        <ul class="data-list">
+          ${rows.map((r) => `
+            <li>
+              <div class="dl-main">
+                <div class="dl-name">${PharmaWise.sevChip(r[0])} <span class="ltr">${esc(r[1])}</span></div>
+                <p class="dl-text">${esc(cut(r[2], 300))}</p>
+                ${r[3] ? `<p class="dl-text"><strong>الإجراء:</strong> ${esc(cut(r[3], 300))}</p>` : ""}
+                ${r[4] ? `<p class="dl-refs">${PharmaWise.arCount(r[4], ["مرجع واحد", "مرجعان", "مراجع", "مرجعًا"])}</p>` : ""}
+              </div>
+            </li>`).join("")}
+        </ul>
+      </section>`;
+  }
+
+  function ddsiList(rows) {
+    if (!rows || !rows.length) return "";
+    return `
+      <section class="rec-section" id="rec-disease">
+        <h3>تداخلات المرض <span class="count">${PharmaWise.arCount(rows.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
+        <p class="lede-sm">حالات مرضية قد يزيدها الدواء أو يفقد فعله بسببها. ${EN_NOTE}</p>
+        <ul class="data-list">
+          ${rows.map((r) => `
+            <li>
+              <div class="dl-main">
+                <div class="dl-name">${PharmaWise.sevChip(r[0])} <span class="ltr">${esc(r[1])}</span></div>
+                <p class="dl-text">${esc(cut(r[2], 340))}</p>
+                ${r[3] ? `<p class="dl-refs">${PharmaWise.arCount(r[3], ["مرجع واحد", "مرجعان", "مراجع", "مرجعًا"])}</p>` : ""}
+              </div>
+            </li>`).join("")}
+        </ul>
+      </section>`;
+  }
+
+  function dupList(rows) {
+    if (!rows || !rows.length) return "";
+    const byClass = new Map();
+    rows.forEach((r) => {
+      const key = r.c || "";
+      if (!byClass.has(key)) byClass.set(key, []);
+      byClass.get(key).push(r);
+    });
+    const CLASS_CAP = 8;
+    const ITEM_CAP = 6;
+    const shown = [...byClass].slice(0, CLASS_CAP);
+    const hiddenItems = [...byClass.values()].reduce((n, list) => n + Math.max(0, list.length - ITEM_CAP), 0);
+    const hiddenClasses = Math.max(0, byClass.size - CLASS_CAP);
+    return `
+      <section class="rec-section" id="rec-dup">
+        <h3>الازدواج العلاجي <span class="count">${PharmaWise.arCount(rows.length, ["منتج واحد", "منتجان", "منتجات", "منتجًا"])} في ${PharmaWise.arCount(byClass.size, ["صنف واحد", "صنفين", "أصناف", "صنفًا"])}</span></h3>
+        <p class="lede-sm">منتجات تجارية تحمل المادة نفسها أو مادة من الصنف نفسه؛ لا تُجمع مع هذا الدواء دون مراجعة.</p>
+        ${shown.map(([cls, list]) => `
+          <p class="dup-class">${esc(cls || "صنف غير مسمى")} <span class="dup-n">${PharmaWise.num(list.length)}</span></p>
+          <ul class="data-list">
+            ${list.slice(0, ITEM_CAP).map((r) => `
+              <li>
+                <div class="dl-main">
+                  <div class="dl-name ltr">${esc(r.t)}</div>
+                  ${r.i && r.i !== r.t ? `<p class="dl-text ltr">${esc(r.i)}</p>` : ""}
+                </div>
+              </li>`).join("")}
+          </ul>`).join("")}
+        ${hiddenItems || hiddenClasses
+          ? `<p class="dup-more">${[
+              hiddenItems ? `${PharmaWise.arCount(hiddenItems, ["منتج واحد لم يُعرض", "منتجان لم يُعرضا", "منتجات لم تُعرض", "منتجًا لم يُعرض"])}` : "",
+              hiddenClasses ? `${PharmaWise.arCount(hiddenClasses, ["صنف واحد لم يُعرض", "صنفان لم يُعرضا", "أصناف لم تُعرض", "صنفًا لم يُعرض"])}` : ""
+            ].filter(Boolean).join("، ")}. السجل الكامل في مصدر البيانات.</p>`
+          : ""}
+      </section>`;
+  }
+
+  // ---- Drug page extras ------------------------------------------------
+  function renderDrugExtras(drug, extras) {
+    if (!extras) return "";
+    const x = extras.x || null;
+    const y = extras.y || null;
+    const brands = (x && x.b) || [];
+    return [
+      brands.length ? `
+        <section class="rec-section" id="rec-brands">
+          <h3>الأسماء التجارية في ليبيا <span class="count">${PharmaWise.arCount(brands.length, ["اسم واحد", "اسمان", "أسماء", "اسمًا"])}</span></h3>
+          <p class="lede-sm">من قائمة المنتجات المتاحة في الدليل الوطني الليبي للأدوية؛ الاسم الدولي يبقى المرجع.</p>
+          <ul class="data-list">
+            ${brands.map((b) => `
+              <li>
+                <div class="dl-main">
+                  <div class="dl-name">${esc(b.b)}</div>
+                  <p class="dl-text">${esc(b.m || "")}${b.s ? ` · ${esc(b.s)}` : ""}${b.c ? ` · ${esc(b.c)}` : ""}</p>
+                </div>
+                <div class="dl-meta"><span class="brand-badge">${esc(b.t || "منتج")}</span></div>
+              </li>`).join("")}
+          </ul>
+        </section>` : "",
+      pregnancyBlock(x, y),
+      dfiList(extras.f),
+      ddsiList(extras.d),
+      dupList(extras.m)
+    ].join("");
+  }
+
+  // ---- Pair record -----------------------------------------------------
+  function renderPair(a, b, hit, xa, xb) {
+    const level = hit ? hit[1] : 0;
+    const s = sev(level);
+    const mech = hit ? PharmaWise.mechanisms(hit[2]) : [];
+    const anyMajor = level === 3;
+    return `
+      <div class="pair-sheet">
+        <div>
+          <p class="breadcrumb mb0">سجل تداخل دوائي</p>
+          <div class="pair-head">${PharmaWise.sevChip(level)}</div>
+          <h3>${s.ar}: <span class="ltr">${esc(a.n)}</span> مع <span class="ltr">${esc(b.n)}</span></h3>
+          <p class="mb0">${s.action}</p>
+          <p class="mt1 small"><strong>الآلية:</strong> ${mech.length ? mech.map((m) => `${m.ar} (${m.en})`).join("، ") : "غير محددة في السجل"}.</p>
+          ${hit ? `<p class="small mb0"><a href="https://ddinter2.scbdd.com/server/interact/${hit[3]}/" target="_blank" rel="noopener">التوثيق الكامل بالإنجليزية في DDInter</a></p>` :
+            `<p class="small mb0">لا يوجد سجل لهذا الزوج في DDInter 2.0. غياب السجل لا يعني الأمان.</p>`}
+        </div>
+        ${anyMajor ? emergencyBlock([
+          { name: a.n, y: xa && xa.y },
+          { name: b.n, y: xb && xb.y }
+        ]) : ""}
+        ${pregnancyBlock(xa && xa.x, xa && xa.y)}
+        ${pregnancyBlock(xb && xb.x, xb && xb.y)}
+        <div class="pair-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-print-pair>طباعة السجل</button>
+          <a class="btn btn-ghost btn-sm" data-report-pair href="#" target="_blank" rel="noopener">أبلغ عن خطأ</a>
+          <a class="btn btn-ghost btn-sm" data-report-mail href="#">أو بالبريد</a>
+        </div>
+        <p class="small muted mb0">الشدة كما صنفها المصدر. راجع النشرة المعتمدة قبل القرار.</p>
+      </div>`;
+  }
+
+  function printPair(a, b, hit, xa, xb) {
+    const level = hit ? hit[1] : 0;
+    const s = sev(level);
+    const mech = hit ? PharmaWise.mechanisms(hit[2]) : [];
+    const x = (xa && xa.x) || (xb && xb.x) || null;
+    const y = (xa && xa.y) || (xb && xb.y) || null;
+    const preg = (x && x.p) || (y && y.p) || "";
+    const status = preg ? pregStatus(preg, x && x.cat) : null;
+    const emergency = [xa, xb].map((e, i) => ({ name: i ? b.n : a.n, y: e && e.y })).filter((e) => e.y && e.y.o);
+    PharmaWise.printSheet(`
+      <div class="ps-head">
+        <p class="ps-brand">PHARMAWISE · azzubair.ly/pharmawise</p>
+        <h1>سجل تداخل دوائي</h1>
+        <p class="ps-meta">${esc(a.n)}${a.ar ? ` (${esc(a.ar)})` : ""} مع ${esc(b.n)}${b.ar ? ` (${esc(b.ar)})` : ""}</p>
+      </div>
+      <p><strong>الشدة:</strong> ${s.glyph} ${s.ar} (${s.en})</p>
+      <p><strong>الإجراء السريري:</strong> ${s.action}</p>
+      <p><strong>الآلية:</strong> ${mech.length ? mech.map((m) => m.ar + " / " + m.en).join("، ") : "غير محددة في السجل"}</p>
+      ${status ? `<h2>الحمل والرضاعة</h2><p><strong>${status.label}${x && x.cat ? ` (فئة LNF ${esc(x.cat)})` : ""}.</strong> ${esc(cut(preg, 600))}</p>` : ""}
+      ${emergency.length ? `<h2>الإجراء أو الترياق الطارئ</h2>${emergency.map((e) => `<p><strong>${esc(e.name)}:</strong> ${esc(cut(e.y.o, 700))}</p>`).join("")}` : ""}
+      <h2>المصادر</h2>
+      <p>DDInter 2.0 (CC BY-NC-SA 4.0)، الوثيقة: https://ddinter2.scbdd.com/server/interact/${hit ? hit[3] : ""}/<br>
+      ${x && x.u ? `الدليل الوطني الليبي للأدوية: ${esc(x.u)}<br>` : ""}
+      ${y && y.s ? `ملصق FDA: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${esc(y.s)}<br>` : ""}
+      تاريخ البيانات: تغطية حتى ${esc((window.PW_META && window.PW_META.cutoff) || "2023-05")}.</p>
+      <p class="ps-meta">هذه الورقة أداة مساعدة وليست بديلًا عن النشرة المعتمدة أو الحكم الصيدلاني.</p>
+      ${PharmaWise.printFooter()}
+    `);
+  }
+
+  function wirePairActions(root, a, b, hit, xa, xb) {
+    const print = root.querySelector("[data-print-pair]");
+    if (print) print.addEventListener("click", () => printPair(a, b, hit, xa, xb));
+    const fields = {
+      "الدواء الأول": a.n,
+      "الدواء الثاني": b.n,
+      "الشدة": sev(hit ? hit[1] : 0).ar,
+      "معرّف السجل": hit ? hit[3] : "لا يوجد"
+    };
+    const report = root.querySelector("[data-report-pair]");
+    if (report) report.href = PharmaWise.reportUrl("خطأ في تداخل دوائي", fields);
+    const mail = root.querySelector("[data-report-mail]");
+    if (mail) mail.href = PharmaWise.mailtoReport("خطأ في تداخل دوائي", fields);
+  }
+
+  // ---- Printable drug interaction list ---------------------------------
+  function printDrugList(drug, rows, extras) {
+    const levelRows = (l) => rows.filter((r) => r[1] === l);
+    const order = [3, 2, 1, 0];
+    const nameOf = (row) => {
+      const partner = window.PW_BY_ID && window.PW_BY_ID.get(row[0]);
+      return partner ? partner.n : row[0];
+    };
+    const labels = { 3: "شديد", 2: "متوسط", 1: "خفيف", 0: "غير محدد" };
+    PharmaWise.printSheet(`
+      <div class="ps-head">
+        <p class="ps-brand">PHARMAWISE · azzubair.ly/pharmawise</p>
+        <h1>تداخلات ${esc(drug.n)}${drug.ar ? ` (${esc(drug.ar)})` : ""}</h1>
+        <p class="ps-meta">${PharmaWise.num(rows.length)} تداخلًا مسجلًا · ${drug.atc ? esc(drug.atc) : ""} ${drug.cls ? `· ${esc(drug.cls)}` : ""}</p>
+      </div>
+      ${order.filter((l) => levelRows(l).length).map((l) => `
+        <h2>${severity(l).glyph} ${labels[l]} (${PharmaWise.num(levelRows(l).length)})</h2>
+        <p>${levelRows(l).map((r) => `${esc(nameOf(r))}${PharmaWise.mechanisms(r[2]).length ? ` — ${PharmaWise.mechanisms(r[2]).map((m) => m.ar).join("، ")}` : ""}`).join(" · ")}</p>`).join("")}
+      ${extras && extras.f && extras.f.length ? `<h2>تداخلات الغذاء</h2><p>${extras.f.map((r) => esc(r[1])).join(" · ")}</p>` : ""}
+      ${extras && extras.d && extras.d.length ? `<h2>تداخلات المرض</h2><p>${extras.d.map((r) => esc(r[1])).join(" · ")}</p>` : ""}
+      <p class="ps-meta">بيانات DDInter 2.0 (CC BY-NC-SA 4.0) بتغطية حتى ${esc((window.PW_META && window.PW_META.cutoff) || "2023-05")}. ورقة مساعدة، لا تغني عن النشرة المعتمدة.</p>
+      ${PharmaWise.printFooter()}
+    `);
+  }
+
+  Object.assign(PharmaWise, {
+    renderDrugExtras, renderPair, wirePairActions, printPair,
+    pregnancyBlock, pregStatus, emergencyGroup, printDrugList
+  });
+})();

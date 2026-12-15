@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل التغييرات — PharmaWise</title>
+<meta name="description" content="سجل تغييرات بيانات PharmaWise: كل تحديث للقاعدة أو للمنهجية بالتاريخ، مع حجم التغطية الذي أضافه أو صححه.">
+<meta name="theme-color" content="#f6f1e6">
+<meta name="author" content="Azzubair Ibrahim">
+<meta name="copyright" content="© 2026 Azzubair Ibrahim. Editorial text licensed CC BY-NC-SA 4.0.">
+<link rel="author" href="https://azzubair.ly">
+<link rel="canonical" href="https://azzubair.ly/pharmawise/changelog/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon-192.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="stylesheet" href="../assets/fonts.css?v=20261215">
+<link rel="stylesheet" href="../assets/style.css?v=20261215">
+<script>window.PW_ROOT = "../";</script>
+<script src="../assets/app.js?v=20261215" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">تجاوز إلى المحتوى</a>
+
+<header class="site-header">
+  <div class="container header-in">
+    <a class="brand" href="../" aria-label="PharmaWise، الصفحة الرئيسية">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="19" cy="24" r="10.5" fill="none" stroke="#14263a" stroke-width="2.2"/>
+        <circle cx="29" cy="24" r="10.5" fill="none" stroke="#a9782a" stroke-width="2.2"/>
+      </svg>
+      <span class="brand-text"><span class="brand-name">PharmaWise</span><span class="brand-sub">مرجع الصيدلي للتداخلات الدوائية</span></span>
+    </a>
+    <nav class="site-nav" aria-label="التنقل الرئيسي">
+      <a href="../interactions/">التداخلات</a>
+      <a href="../checker/">الفاحص</a>
+      <a href="../atc/">التصنيف&nbsp;ATC</a>
+      <a href="../tools/">الحاسبات</a>
+      <a href="../safety/">السلامة</a>
+      <a href="../practice/">الممارسة</a>
+      <a href="../sources/">المصادر</a>
+    
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container page-head">
+    <p class="breadcrumb"><a href="../">PharmaWise</a> / سجل التغييرات</p>
+    <span class="eyebrow">الشفافية</span>
+    <h1>سجل تغييرات البيانات</h1>
+    <p>كل تعديل على القاعدة أو على طريقة بنائها يُسجَّل هنا بتاريخه وبأثره على التغطية. لا يُحذف إدخال قديم، حتى يبقى الفرق بين نسختين قابلًا للتتبع.</p>
+  </div>
+
+  <div class="container prose">
+    <p class="note">آخر تحديث للبيانات: <strong data-snapshot>2026-12-15</strong>. تغطية المصدر الأصلي تنتهي عند <strong data-cutoff>2023-05</strong>، ولا يضيف الموقع أي زوج غير منشور في DDInter 2.0.</p>
+
+    <h2 id="v2">الإصدار 2 — 15 ديسمبر 2026</h2>
+    <ul class="timeline">
+      <li>
+        <strong>إضافة تداخلات الغذاء (DFI).</strong>
+        نُقلت من DDInter 2.0 إلى سجل كل دواء: <span data-count="dfi">—</span> سجلًا على <span data-count="dfiDrugs">—</span> دواءً، تغطي <span data-count="foods">—</span> غذاءً. يعرض كل سجل الشدة، ونص التداخل، والإجراء المقترح.
+      </li>
+      <li>
+        <strong>إضافة تداخلات المرض (DDSI).</strong>
+        <span data-count="ddsi">—</span> سجلًا على <span data-count="ddsiDrugs">—</span> دواءً، تغطي <span data-count="diseases">—</span> حالة مرضية. تُستخدم أيضًا في فاحص تعدد الأدوية عند تحديد حالات المريض.
+      </li>
+      <li>
+        <strong>إضافة الازدواج العلاجي.</strong>
+        <span data-count="dup">—</span> سجلًا على <span data-count="dupDrugs">—</span> دواءً، تجمع المنتجات التجارية التي تحمل المادة نفسها أو مادة من الصنف نفسه.
+      </li>
+      <li>
+        <strong>فاحص متعدد الأدوية.</strong>
+        صفحة مستقلة تحسب كل الأزواج بين اثني عشر دواءً، وتكشف الازدواج بالصنف العلاجي، وتعرض تداخلات المرض والغذاء، والإجراء الطارئ لكل زوج شديد. الحساب يجري في المتصفح.
+      </li>
+      <li>
+        <strong>البحث بالأسماء التجارية.</strong>
+        <span data-count="brands">—</span> اسمًا تجاريًا، منها <span data-count="lnfBrands">—</span> اسمًا ليبيًا من قائمة المنتجات في الدليل الوطني، والبقية من ملصقات FDA. الأسماء الليبية تغطي الأدوية من A إلى D فقط لأن الدليل شغّل حاجزًا آليًا أثناء الاستخراج، والاسم الدولي يبقى المرجع.
+      </li>
+      <li>
+        <strong>تنبيه الحمل والرضاعة داخل السجل.</strong>
+        صار يُعرض في سجل الدواء وفي سجل التداخل مباشرة، مع فئة الدليل الليبي عند توفرها، ونص الملصق الإنجليزي كمصدر.
+      </li>
+      <li>
+        <strong>حقل الإجراء أو الترياق الطارئ.</strong>
+        يُضاف لكل تداخل شديد، مأخوذًا من قسم فرط الجرعة في ملصق FDA للدواءين، بدل قسم إسعافات أولية مستقل.
+      </li>
+      <li>
+        <strong>رمز لكل مستوى شدة.</strong>
+        صار لكل مستوى رمز شكلي مع الكلمة: شديد ▲، متوسط ◆، خفيف ●، غير محدد ○، مع مفتاح ظاهر. لم تبقَ الشدة معتمدة على اللون وحده.
+      </li>
+      <li>
+        <strong>الإبلاغ عن خطأ في سجل معيّن.</strong>
+        رابط في كل سجل دواء وكل زوج دوائي يفتح نموذج بلاغ معبأ بالمعرّفات، ويُصنَّف تحت وسم خطأ بيانات.
+      </li>
+      <li>
+        <strong>العمل دون اتصال.</strong>
+        عامل خدمة يخزن الواجهة وقاعدة الفهرسة، فتظل الصفحات المحفوظة وسجلات الأدوية المزارة تعمل دون اتصال، مع شريط يوضح حالة الشبكة.
+      </li>
+      <li>
+        <strong>نسخة قابلة للطباعة.</strong>
+        لكل زوج دوائي ولكل نتيجة فحص ورقة طباعة مستقلة تحمل الشدة والإجراء والمصادر وتاريخ البيانات.
+      </li>
+      <li>
+        <strong>روابط نظيفة.</strong>
+        صارت الروابط <span class="ltr">/interactions/</span> بدل <span class="ltr">/interactions.html</span>، والروابط القديمة تُحوَّل تلقائيًا.
+      </li>
+      <li>
+        <strong>تصحيح صفحة التداخلات.</strong>
+        حُذفت من الأسئلة الشائعة العبارة التي كانت تقول إن تداخلات الغذاء والمرض تحتاج مرجعًا مستقلًا؛ فالنوعان صارا داخل القاعدة نفسها، وأصبح الفاحص المتعدد هو المدخل إليهما.
+      </li>
+      <li>
+        <strong>تصريح حد التغطية.</strong>
+        أُضيف إلى صفحة المصادر تاريخ آخر تحديث للبيانات، وحد تغطية المصدر عند مايو 2023، وعدد السجلات في كل نوع، وحدود الأسماء التجارية الليبية.
+      </li>
+      <li>
+        <strong>تصحيح الاقتباس.</strong>
+        صُحح اقتباس DDInter 2.0 في صفحة المصادر: الصفحات D1356–D1362 ورقم DOI الصحيح، بعد أن كانا خطأين في الإصدار الأول.
+      </li>
+    </ul>
+
+    <h2 id="v1">الإصدار 1 — 12 ديسمبر 2026</h2>
+    <ul class="timeline">
+      <li><strong>البناء الأول.</strong> 2,290 دواءً، و295,184 زوجًا مصنفًا (51,003 شديد، 189,427 متوسط، 12,339 خفيف، 42,415 غير محدد)، و2,496 عقدة في تصنيف ATC، و213 اسمًا عربيًا.</li>
+      <li>صفحات: التداخلات، تصنيف ATC، الحاسبات السريرية، السلامة الدوائية، الممارسة اليومية، المصادر.</li>
+    </ul>
+
+    <h2 id="policy">سياسة التسجيل</h2>
+    <p>يُرفع رقم الإصدار مع كل تحديث للبيانات أو للمنهجية، ويُدرج التغيير في هذا السجل بتاريخه. تصحيح خطأ يُسجَّل كإدخال مستقل يذكر ما كان خطأً، ولا يُحذف الإدخال القديم. التغييرات التي لا تمس البيانات ولا المنهجية، مثل تحسين التنسيق، لا تُسجَّل هنا.</p>
+    <p>للإبلاغ عن خطأ في سجل معيّن استخدم رابط «أبلغ عن خطأ» داخل السجل نفسه، أو <a href="https://github.com/azzubairx/pharmawise/issues/new?labels=data-error" target="_blank" rel="noopener">افتح بلاغًا مباشرة</a>.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="19" cy="24" r="10.5" fill="none" stroke="#14263a" stroke-width="2.2"/>
+            <circle cx="29" cy="24" r="10.5" fill="none" stroke="#a9782a" stroke-width="2.2"/>
+          </svg>
+          <span class="brand-text"><span class="brand-name">PharmaWise</span></span>
+        </a>
+        <p>مرجع صيدلاني عربي مستقل. بيانات التداخلات من DDInter 2.0 برخصة CC BY-NC-SA 4.0.</p>
+      </div>
+      <div>
+        <h4>الأبواب</h4>
+        <ul>
+          <li><a href="../interactions/">التداخلات الدوائية</a></li>
+          <li><a href="../checker/">فاحص تعدد الأدوية</a></li>
+          <li><a href="../atc/">التصنيف&nbsp;ATC</a></li>
+          <li><a href="../tools/">الحاسبات السريرية</a></li>
+          <li><a href="../safety/">السلامة الدوائية</a></li>
+          <li><a href="../practice/">الممارسة اليومية</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>المرجع</h4>
+        <ul>
+          <li><a href="../sources/">المنهجية والمصادر</a></li>
+          <li><a href="../changelog/">سجل التغييرات</a></li>
+          <li><a href="../sources/#disclaimer">إخلاء المسؤولية</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 PharmaWise. إعداد وتطوير: <a href="https://azzubair.ly">الزُّبَير إبراهيم</a>.</span>
+      <span>لأغراض تعليمية، ولا يغني عن النشرة المعتمدة أو الحكم السريري.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

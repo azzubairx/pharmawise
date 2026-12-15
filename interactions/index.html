@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قاعدة التداخلات الدوائية — PharmaWise</title>
+<meta name="description" content="ابحث في نحو 295 ألف تداخل دوائي موثق بين 2290 دواءً، مع تصنيف الشدة والآلية، أو افحص دواءين قبل الصرف.">
+<meta name="theme-color" content="#f6f1e6">
+<meta name="author" content="Azzubair Ibrahim">
+<meta name="copyright" content="© 2026 Azzubair Ibrahim. Editorial text licensed CC BY-NC-SA 4.0.">
+<link rel="author" href="https://azzubair.ly">
+<link rel="canonical" href="https://azzubair.ly/pharmawise/interactions/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon-192.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="stylesheet" href="../assets/fonts.css?v=20261215">
+<link rel="stylesheet" href="../assets/style.css?v=20261215">
+<script>window.PW_ROOT = "../";</script>
+<script src="../assets/app.js?v=20261215" defer></script>
+<script src="../assets/record.js?v=20261215" defer></script>
+<script src="../assets/interactions.js?v=20261215" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">تجاوز إلى المحتوى</a>
+
+<header class="site-header">
+  <div class="container header-in">
+    <a class="brand" href="../" aria-label="PharmaWise، الصفحة الرئيسية">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="19" cy="24" r="10.5" fill="none" stroke="#14263a" stroke-width="2.2"/>
+        <circle cx="29" cy="24" r="10.5" fill="none" stroke="#a9782a" stroke-width="2.2"/>
+      </svg>
+      <span class="brand-text"><span class="brand-name">PharmaWise</span><span class="brand-sub">مرجع الصيدلي للتداخلات الدوائية</span></span>
+    </a>
+    <nav class="site-nav" aria-label="التنقل الرئيسي">
+      <a href="../interactions/" aria-current="page">التداخلات</a>
+      <a href="../checker/">الفاحص</a>
+      <a href="../atc/">التصنيف&nbsp;ATC</a>
+      <a href="../tools/">الحاسبات</a>
+      <a href="../safety/">السلامة</a>
+      <a href="../practice/">الممارسة</a>
+      <a href="../sources/">المصادر</a>
+    
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container page-head">
+    <p class="breadcrumb"><a href="../">PharmaWise</a> / التداخلات الدوائية</p>
+    <span class="eyebrow">القسم الأول</span>
+    <h1>قاعدة التداخلات الدوائية</h1>
+    <p>ابحث بدواء واحد لعرض شبكة تداخلاته كاملة مع الغذاء والمرض والأسماء التجارية، أو أدخل دواءين لفحص الزوج، أو انتقل إلى فاحص متعدد الأدوية. النتائج مصنفة بالشدة والآلية، وكل سجل مرتبط بتوثيقه الأصلي وقابل للطباعة.</p>
+  </div>
+
+  <div class="container">
+    <div class="tabs" role="tablist" aria-label="طريقة البحث">
+      <button role="tab" id="tab-single" data-tab="single" aria-selected="true" aria-controls="pane-single">دواء واحد</button>
+      <button role="tab" id="tab-pair" data-tab="pair" aria-selected="false" aria-controls="pane-pair">فحص دواءين</button>
+      <a role="tab" id="tab-multi" href="../checker/">فاحص متعدد الأدوية</a>
+    </div>
+
+    <section data-pane="single" id="pane-single" role="tabpanel" aria-labelledby="tab-single" style="padding-top:1.6rem">
+      <div class="search-shell" style="max-width:none">
+        <label class="search-label" for="drug-search">اسم الدواء بالعربية أو الإنجليزية</label>
+        <div class="search-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="drug-search" type="search" placeholder="مثال: Warfarin أو وارفارين" autocomplete="off" aria-controls="drug-results">
+        </div>
+        <div class="search-results" id="drug-results" hidden></div>
+      </div>
+
+      <div id="drug-placeholder" class="note mt2" style="max-width:none">
+        <strong>ابدأ بكتابة ثلاثة أحرف على الأقل.</strong>
+        <p>تظهر الاقتراحات مع رمز ATC، ثم تُعرض كل تداخلات الدواء في جدول واحد يمكن تصفيته بالشدة والآلية.</p>
+      </div>
+
+      <article id="drug-view" class="panel mt2" hidden>
+        <header class="drug-head">
+          <div>
+            <h2 id="drug-title">—</h2>
+            <p id="drug-ar" class="drug-ar" hidden></p>
+            <dl class="drug-meta">
+              <div><dt>رمز ATC</dt><dd id="drug-atc" class="ltr">—</dd></div>
+              <div><dt>الصنف العلاجي</dt><dd id="drug-class">—</dd></div>
+              <div><dt>مجموع التداخلات</dt><dd><b id="drug-count" class="tnum">0</b></dd></div>
+            </dl>
+            <div id="drug-counts" class="chip-row mt1"></div>
+          </div>
+          <div class="drug-links">
+            <a class="btn btn-ghost btn-sm" id="drug-pair-link" href="?tab=pair">افحص مع دواء آخر</a>
+            <a class="btn btn-ghost btn-sm" id="drug-source-link" href="https://ddinter2.scbdd.com/" target="_blank" rel="noopener">صفحة الدواء في المصدر</a>
+            <a class="btn btn-ghost btn-sm" id="drug-report" href="#" target="_blank" rel="noopener">أبلغ عن خطأ في هذا السجل</a>
+            <a class="btn btn-ghost btn-sm" id="drug-report-mail" href="#">أو بالبريد</a>
+            <button class="btn btn-ghost btn-sm" id="drug-print" type="button" disabled>طباعة قائمة التداخلات</button>
+          </div>
+        </header>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <span class="filter-label">الشدة</span>
+            <div class="chip-row">
+              <button class="chip" data-level="3" aria-pressed="true">شديد <b id="f-major" class="tnum">0</b></button>
+              <button class="chip" data-level="2" aria-pressed="true">متوسط <b id="f-moderate" class="tnum">0</b></button>
+              <button class="chip" data-level="1" aria-pressed="true">خفيف <b id="f-minor" class="tnum">0</b></button>
+              <button class="chip" data-level="0" aria-pressed="true">غير محدد <b id="f-unknown" class="tnum">0</b></button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">الآلية</span>
+            <div class="chip-row">
+              <button class="chip" data-mech="1" aria-pressed="false">تضاد</button>
+              <button class="chip" data-mech="2" aria-pressed="false">تآزر</button>
+              <button class="chip" data-mech="4" aria-pressed="false">امتصاص</button>
+              <button class="chip" data-mech="8" aria-pressed="false">توزيع</button>
+              <button class="chip" data-mech="16" aria-pressed="false">استقلاب</button>
+              <button class="chip" data-mech="32" aria-pressed="false">إطراح</button>
+              <button class="chip" data-mech="64" aria-pressed="false">أخرى</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="filter-text">تصفية داخل النتائج</label>
+            <input class="filter-input" id="filter-text" type="search" placeholder="اسم الدواء الآخر" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="result-meta">
+          <span id="result-count" class="tnum">0 تداخلًا</span>
+          <span class="muted small">الشدة كما صنفها المصدر؛ راجع النشرة المعتمدة قبل القرار.</span>
+        </div>
+        <div class="result-meta">
+          <div class="sev-legend" aria-label="مفتاح الشدة">
+            <span><span class="sev sev-major"><span class="glyph" aria-hidden="true">▲</span>شديد</span></span>
+            <span><span class="sev sev-moderate"><span class="glyph" aria-hidden="true">◆</span>متوسط</span></span>
+            <span><span class="sev sev-minor"><span class="glyph" aria-hidden="true">●</span>خفيف</span></span>
+            <span><span class="sev sev-unknown"><span class="glyph" aria-hidden="true">○</span>غير محدد</span></span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data drug-table">
+            <thead><tr><th>الدواء المتداخل</th><th>الشدة</th><th>الآلية</th><th>التوثيق</th></tr></thead>
+            <tbody id="drug-body"></tbody>
+          </table>
+        </div>
+        <p class="mt1"><button class="btn btn-ghost btn-sm" id="show-more" hidden>عرض المزيد</button></p>
+        <div id="drug-extras" hidden></div>
+      </article>
+    </section>
+
+    <section data-pane="pair" id="pane-pair" role="tabpanel" aria-labelledby="tab-pair" hidden style="padding-top:1.6rem">
+      <div class="pair-grid">
+        <div class="search-shell">
+          <label class="search-label" for="pair-a">الدواء الأول</label>
+          <div class="search-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="pair-a" type="search" placeholder="مثال: Warfarin" autocomplete="off" aria-controls="pair-a-results">
+          </div>
+          <div class="search-results" id="pair-a-results" hidden></div>
+        </div>
+        <div class="search-shell">
+          <label class="search-label" for="pair-b">الدواء الثاني</label>
+          <div class="search-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="pair-b" type="search" placeholder="مثال: Ibuprofen" autocomplete="off" aria-controls="pair-b-results">
+          </div>
+          <div class="search-results" id="pair-b-results" hidden></div>
+        </div>
+      </div>
+
+      <div id="pair-result" class="panel pair-result" hidden></div>
+      <p class="small muted mt1">الفحص يغطي الأزواج المسجلة في DDInter 2.0 فقط. غياب السجل لا يعني غياب التداخل.</p>
+    </section>
+
+    <section class="prose" style="margin-top:2.6rem">
+      <h2>كيف تعمل هذه القاعدة</h2>
+      <p>بيانات الأزواج الدوائية مأخوذة من <strong>DDInter 2.0</strong>، وهي قاعدة أكاديمية مفتوحة تجمع التداخلات من الأدبيات العلمية والنشرات الدوائية، وتصنفها إلى شديدة ومتوسطة وخفيفة وغير محددة. يعرض PharmaWise الزوج الدوائي كما هو، مع آلية التداخل التي صنفها المصدر، ويحيل إلى صفحة التوثيق الأصلية لكل سجل.</p>
+      <p>الاستعلام يتم محليًا في متصفحك بعد تحميل فهرس الأدوية، ولا يُرسل اسم المريض أو الوصفة إلى أي خادم.</p>
+
+      <h2>أسئلة متكررة</h2>
+      <h3>لماذا لا يظهر تداخل أعرفه في القاعدة؟</h3>
+      <p>قد يكون الدواء غير مشمول، أو التداخل غير موثق في المصدر، أو يظهر باسم تجاري لا يطابق الاسم الدولي. جرّب الاسم الدولي بالإنجليزية، أو ابحث عن الصنف. غياب التداخل ليس شهادة أمان.</p>
+      <h3>هل الشدة حكم نهائي؟</h3>
+      <p>لا. الشدة وصف لدرجة الخطر المحتمل عند الاستخدام المعتاد، وتتغير بالجرعة والمدة وطريق الإعطاء والعمر ووظيفة الأعضاء. قد يصنف مرجع آخر الزوج نفسه بدرجة مختلفة، وهذا طبيعي في أدبيات التداخلات.</p>
+      <h3>هل تشمل القاعدة التداخلات مع الغذاء والمرض؟</h3>
+      <p>نعم. تعرض صفحة كل دواء تداخلات الغذاء والمرض والازدواج العلاجي المسجلة في DDInter 2.0، مع نص التداخل والإجراء وعدد مراجعه. وتُستخدم الأنواع الثلاثة نفسها في <a href="../checker/">فاحص تعدد الأدوية</a>. أما الأعشاب والمكملات فليست ضمن هذا المصدر بعد، وبعضها موثق في نشرات الأدوية الرسمية. لا تفترض أن نباتًا «طبيعيًا» بلا تداخل.</p>
+      <h3>كيف أبحث باسم تجاري؟</h3>
+      <p>اكتب الاسم التجاري كما يظهر على العلبة. تُطابق القاعدة الأسماء التجارية المسجلة في الدليل الوطني الليبي للأدوية وملصقات FDA، ثم تعرض الاسم الدولي. والأسماء الليبية تغطي حاليًا الأدوية من A إلى D فقط، لأن الدليل شغّل حاجزًا آليًا أثناء الاستخراج، وهو حد معلن في <a href="../sources/#layers-brand">صفحة المصادر</a>. والدواء الذي لا يظهر باسمه التجاري يُبحث عنه باسمه الدولي أو بجزء منه.</p>
+      <h3>ما الفرق بين «غير محدد» و«خفيف»؟</h3>
+      <p>«خفيف» تصنيف شدة صادر عن المصدر. «غير محدد» يعني أن التداخل موثق لكن المصدر لم يضع له درجة شدة. التعامل معه يكون بالحذر، لا باعتباره تداخلًا مهمَلًا ولا شديدًا.</p>
+    </section>
+
+    <div class="note mt2">
+      <strong>تنبيه سريري.</strong>
+      <p>هذه القاعدة أداة مساعدة، وليست بديلًا عن الحكم الصيدلاني ولا عن نشرة الدواء المعتمدة. عند وجود تداخل شديد، قد يكون الصواب إيقاف دواء، أو تبديله، أو تعديل الجرعة، أو مراقبة معملية محددة، وهذا يُقرر بحسب المريض.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="19" cy="24" r="10.5" fill="none" stroke="#14263a" stroke-width="2.2"/>
+            <circle cx="29" cy="24" r="10.5" fill="none" stroke="#a9782a" stroke-width="2.2"/>
+          </svg>
+          <span class="brand-text"><span class="brand-name">PharmaWise</span></span>
+        </a>
+        <p>مرجع صيدلاني عربي مستقل. بيانات التداخلات من DDInter 2.0 برخصة CC BY-NC-SA 4.0.</p>
+      </div>
+      <div>
+        <h4>الأبواب</h4>
+        <ul>
+          <li><a href="../interactions/">التداخلات الدوائية</a></li>
+          <li><a href="../checker/">الفاحص متعدد الأدوية</a></li>
+          <li><a href="../atc/">التصنيف&nbsp;ATC</a></li>
+          <li><a href="../tools/">الحاسبات السريرية</a></li>
+          <li><a href="../safety/">السلامة الدوائية</a></li>
+          <li><a href="../practice/">الممارسة اليومية</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>المرجع</h4>
+        <ul>
+          <li><a href="../sources/">المنهجية والمصادر</a></li>
+          <li><a href="../changelog/">سجل التغييرات</a></li>
+          <li><a href="../sources/#licence">الترخيص</a></li>
+          <li><a href="../sources/#rights">حقوق الموقع</a></li>
+          <li><a href="../sources/#disclaimer">إخلاء المسؤولية</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 PharmaWise. إعداد وتطوير: <a href="https://azzubair.ly">الزُّبَير إبراهيم</a>.</span>
+      <span>لأغراض تعليمية، ولا يغني عن النشرة المعتمدة أو الحكم السريري.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

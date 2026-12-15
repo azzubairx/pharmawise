@@ -36,7 +36,7 @@
     if (!d) return "";
     const hay = (d.n + " " + (d.ar || "") + " " + (d.s || []).join(" ")).toLowerCase();
     if (filter && !hay.includes(filter)) return "";
-    return `<a class="atc-drug" href="interactions.html?drug=${encodeURIComponent(d.n)}">
+    return `<a class="atc-drug" href="${PharmaWise.ROOT}interactions/?drug=${encodeURIComponent(d.n)}">
       <span class="ltr">${d.n}</span>${d.ar ? `<span class="atc-ar">${d.ar}</span>` : ""}
     </a>`;
   }
@@ -97,7 +97,7 @@
 
   async function boot() {
     [tree, drugs] = await Promise.all([
-      fetch("data/atc.json").then((r) => r.json()),
+      fetch(`${PharmaWise.DATA}atc.json`).then((r) => r.json()),
       PharmaWise.loadIndex()
     ]);
     byId = new Map(drugs.map((d) => [d.i, d]));
@@ -112,7 +112,7 @@
     const search = $("#atc-search");
     const panel = $("#atc-search-results");
     PharmaWise.mountSearch(search, panel, (d) => {
-      location.href = "interactions.html?drug=" + encodeURIComponent(d.n);
+      location.href = `${PharmaWise.ROOT}interactions/?drug=${encodeURIComponent(d.n)}`;
     });
 
     $("#expand-all").addEventListener("click", () => document.querySelectorAll("#atc-tree details").forEach((d) => (d.open = true)));

@@ -1,5 +1,5 @@
 {
-  "edition": "2026-12-12",
+  "edition": "2026-12-15",
   "source": "DDInter 2.0",
   "sourceUrl": "https://ddinter2.scbdd.com/",
   "citation": "Li H, et al. DDInter 2.0: an enhanced drug interaction resource with expanded data coverage, new interaction types, and improved user interface. Nucleic Acids Res. 2025;53(D1):D1478-D1487. doi:10.1093/nar/gkae1053",
@@ -23,5 +23,20 @@
   "atcCovered": 1813,
   "missingDetail": 0,
   "aliasHits": 213,
-  "aliasMisses": []
+  "aliasMisses": [],
+  "cutoff": "2023-05",
+  "snapshot": "2026-12-15",
+  "dfiCount": 857,
+  "dfiDrugs": 726,
+  "ddsiCount": 8359,
+  "ddsiDrugs": 1487,
+  "dupCount": 6033,
+  "dupDrugs": 685,
+  "brandCount": 2451,
+  "lnfCovered": 210,
+  "labelCovered": 1419,
+  "foodCount": 29,
+  "diseaseCount": 472,
+  "lnfBrands": 341,
+  "fdaBrands": 2110
 }

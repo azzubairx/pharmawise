@@ -1,9 +1,13 @@
 /* PharmaWise — shared helpers, drug index search and page wiring. */
 
 const PharmaWise = (() => {
-  const DATA = "data/";
+  // Pages live one level below the site root (clean URLs), so every page sets
+  // window.PW_ROOT to "../" or "" in the head. All data and links build from it.
+  const ROOT = typeof window !== "undefined" && window.PW_ROOT ? window.PW_ROOT : "";
+  const DATA = ROOT + "data/";
   let indexPromise = null;
   let index = null;
+  let brandMap = null;
 
   const AR_MAP = {
     "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا",
@@ -33,17 +37,36 @@ const PharmaWise = (() => {
       .trim();
   }
 
+  // Arabic counts do not take a bare number: one and two have their own words,
+  // three to ten take the plural, eleven and above return to the singular.
+  function arCount(n, forms) {
+    const [one, two, few, many] = forms;
+    if (!n) return "لا " + few;
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n <= 10) return num(n) + " " + few;
+    return num(n) + " " + many;
+  }
+
   function num(value) {
     return new Intl.NumberFormat("en-GB").format(value || 0);
   }
 
+  const LEVELS = {
+    3: { key: "major", ar: "شديد", en: "Major", glyph: "▲", action: "تجنب الجمع عادةً، أو تدخل فوري وتعديل الخطة العلاجية." },
+    2: { key: "moderate", ar: "متوسط", en: "Moderate", glyph: "◆", action: "مراقبة سريرية أو مخبرية، أو تعديل الجرعة، أو اختيار بديل." },
+    1: { key: "minor", ar: "خفيف", en: "Minor", glyph: "●", action: "أثر سريري محدود، وقد يكفي التعريف به ومراقبة الأعراض." },
+    0: { key: "unknown", ar: "غير محدد", en: "Unknown", glyph: "○", action: "التداخل موثق دون تصنيف شدة في المصدر؛ يُعامل بحذر حتى تتوفر معلومة أدق." }
+  };
+
   function severity(level) {
-    return {
-      3: { key: "major", ar: "شديد", en: "Major" },
-      2: { key: "moderate", ar: "متوسط", en: "Moderate" },
-      1: { key: "minor", ar: "خفيف", en: "Minor" },
-      0: { key: "unknown", ar: "غير محدد", en: "Unknown" }
-    }[level] || { key: "unknown", ar: "غير محدد", en: "Unknown" };
+    return LEVELS[level] || LEVELS[0];
+  }
+
+  // Severity is never colour alone: a shape plus the Arabic word always travel together.
+  function sevChip(level, extra = "") {
+    const s = severity(level);
+    return `<span class="sev sev-${s.key}"><span class="glyph" aria-hidden="true">${s.glyph}</span>${s.ar}${extra ? ` <b class="tnum">${extra}</b>` : ""}</span>`;
   }
 
   const MECH = [
@@ -76,32 +99,56 @@ const PharmaWise = (() => {
     return node;
   }
 
+  async function loadBrands() {
+    if (brandMap) return brandMap;
+    brandMap = new Map();
+    try {
+      const rows = await fetch(DATA + "brands.json").then((r) => (r.ok ? r.json() : []));
+      for (const [brand, id, src, maker, strength, country] of rows) {
+        // One entry per brand and drug: a shared brand name such as a prenatal
+        // multivitamin legitimately points at every ingredient it contains.
+        const key = normalizeEn(brand) + "|" + id;
+        if (!brandMap.has(key)) brandMap.set(key, { id, brand, src, maker, strength, country });
+      }
+    } catch (err) {
+      brandMap = new Map();
+    }
+    return brandMap;
+  }
+
   async function loadIndex() {
     if (index) return index;
     if (!indexPromise) {
-      indexPromise = fetch(DATA + "drugs.json")
-        .then((r) => {
+      indexPromise = Promise.all([
+        fetch(DATA + "drugs.json").then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
-        })
-        .then((rows) => {
-          index = rows.map((d) => ({
-            ...d,
-            i: d.i,
-            n: d.n,
-            ar: d.ar || "",
-            s: d.s || [],
-            a: d.a || "",
-            c: d.c || "",
-            k: d.k || [0, 0, 0, 0],
-            name: d.n,
-            atc: d.a || "",
-            cls: d.c || "",
-            counts: d.k || [0, 0, 0, 0],
-            search: normalizeEn(d.n) + " " + normalizeAr(d.ar || "")
-          }));
-          return index;
-        });
+        }),
+        loadBrands()
+      ]).then(([rows, brands]) => {
+        const byBrand = new Map();
+        for (const entry of brands.values()) {
+          if (!byBrand.has(entry.id)) byBrand.set(entry.id, []);
+          byBrand.get(entry.id).push(entry.brand);
+        }
+        index = rows.map((d) => ({
+          ...d,
+          i: d.i,
+          n: d.n,
+          ar: d.ar || "",
+          s: d.s || [],
+          a: d.a || "",
+          c: d.c || "",
+          k: d.k || [0, 0, 0, 0],
+          brands: byBrand.get(d.i) || [],
+          name: d.n,
+          atc: d.a || "",
+          cls: d.c || "",
+          counts: d.k || [0, 0, 0, 0],
+          search: normalizeEn(d.n) + " " + normalizeAr(d.ar || "")
+        }));
+        return index;
+      });
     }
     return indexPromise;
   }
@@ -117,6 +164,7 @@ const PharmaWise = (() => {
       const nameL = d.name.toLowerCase();
       const arNames = [d.ar, ...(d.s || [])].filter(Boolean).map(normalizeAr);
       let score = -1;
+      let brand = "";
       if (hasAr) {
         for (const arN of arNames) {
           if (arN === qa) score = Math.max(score, 98);
@@ -129,47 +177,71 @@ const PharmaWise = (() => {
         else if (nameL.includes(" " + q)) score = 60;
         else if (nameL.includes(q)) score = 45;
       }
-      if (score > 0) out.push([score, d]);
+      if (score < 60) {
+        for (const b of d.brands) {
+          const nb = normalizeEn(b);
+          if (nb === q) { score = Math.max(score, 96); brand = b; break; }
+          if (nb.startsWith(q) || nb.includes(" " + q)) { score = Math.max(score, 74); brand = b; }
+        }
+      }
+      if (score > 0) out.push([score, d, brand]);
     }
     out.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name));
-    return out.slice(0, limit).map(([, d]) => d);
+    return out.slice(0, limit).map(([, d, brand]) => ({ drug: d, brand }));
   }
 
   function mountSearch(input, panel, onSelect) {
     let items = [];
     let active = -1;
+    let lastQuery = "";
 
     function render() {
       panel.innerHTML = "";
       if (!items.length) {
-        panel.hidden = true;
+        // Silence looks like a broken box. Say that nothing matched, and say
+        // what usually does.
+        if (lastQuery.trim().length >= 2) {
+          const empty = el("p", { class: "result-empty", role: "status" });
+          empty.textContent = `لا نتيجة لـ«${lastQuery.trim()}». جرّب الاسم الدولي بالإنجليزية أو جزءًا منه.`;
+          panel.append(empty);
+          panel.hidden = false;
+        } else {
+          panel.hidden = true;
+        }
         return;
       }
-      items.forEach((d, i) => {
+      items.forEach((item, i) => {
+        const d = item.drug;
         const row = el("a", {
           class: "result-row" + (i === active ? " is-active" : ""),
           href: "#",
           onclick: (e) => {
             e.preventDefault();
-            choose(d);
+            choose(item);
           }
         },
           el("span", { class: "rn" }, d.name, d.ar ? ` · ${d.ar}` : ""),
-          el("span", { class: "rc" }, d.atc ? d.atc : `${num(d.counts[0])} شديد`)
+          el("span", { class: "rc" },
+            item.brand
+              ? `اسم تجاري: ${item.brand}`
+              : (d.atc ? d.atc : `${num(d.counts[0])} شديد`))
         );
+        if (item.brand) row.classList.add("is-brand");
         panel.append(row);
       });
       panel.hidden = false;
     }
 
-    function choose(d) {
+    function choose(item) {
+      const d = item.drug;
       input.value = d.name;
       panel.hidden = true;
-      if (onSelect) onSelect(d);
+      if (onSelect) onSelect(d, item.brand || "");
     }
 
     input.addEventListener("input", async () => {
       await loadIndex();
+      lastQuery = input.value;
       items = search(input.value, 10);
       active = -1;
       render();
@@ -202,11 +274,22 @@ const PharmaWise = (() => {
     return new URLSearchParams(location.search).get(name);
   }
 
+  function pageKey() {
+    const parts = location.pathname.split("/").filter(Boolean);
+    if (parts[parts.length - 1] === "pharmawise") return "index";
+    if (parts[parts.length - 1] && parts[parts.length - 1] !== "pharmawise") {
+      const last = parts[parts.length - 1];
+      if (last.endsWith(".html")) return last.replace(/\.html$/, "");
+      return last;
+    }
+    return "index";
+  }
+
   function highlightNav() {
-    const path = location.pathname.split("/").pop() || "index.html";
+    const key = pageKey();
     document.querySelectorAll(".site-nav a").forEach((a) => {
-      const href = a.getAttribute("href");
-      if (href === path) a.setAttribute("aria-current", "page");
+      const href = (a.getAttribute("href") || "").replace(/^\.\.\//, "").replace(/\/$/, "");
+      if (href === key || (key === "index" && href === "")) a.setAttribute("aria-current", "page");
     });
   }
 
@@ -230,17 +313,151 @@ const PharmaWise = (() => {
       document.querySelectorAll("[data-count='drugs']").forEach((n) => (n.textContent = num(rows.length)));
       document.querySelectorAll("[data-count='pairs']").forEach((n) => (n.textContent = num(total)));
       document.querySelectorAll("[data-count='major']").forEach((n) => (n.textContent = num(major)));
+      if (meta) {
+        const set = (key, value) => document.querySelectorAll(`[data-count='${key}']`).forEach((n) => {
+          if (value) { n.textContent = num(value); } else { const host = n.closest("[data-optional]"); if (host) host.hidden = true; }
+        });
+        set("dfi", meta.dfiCount);
+        set("dfiDrugs", meta.dfiDrugs);
+        set("ddsi", meta.ddsiCount);
+        set("ddsiDrugs", meta.ddsiDrugs);
+        set("dup", meta.dupCount);
+        set("dupDrugs", meta.dupDrugs);
+        set("brands", meta.brandCount);
+        set("lnfBrands", meta.lnfBrands);
+        set("lnfCovered", meta.lnfCovered);
+        set("foods", meta.foodCount);
+        set("diseases", meta.diseaseCount);
+        document.querySelectorAll("[data-cutoff]").forEach((n) => (n.textContent = meta.cutoff || "—"));
+        document.querySelectorAll("[data-snapshot]").forEach((n) => (n.textContent = meta.snapshot || meta.edition || "—"));
+      }
     }).catch(() => {});
+  }
+
+  // ---- Error reporting -------------------------------------------------
+  function reportUrl(kind, fields) {
+    const lines = Object.entries(fields || {}).map(([k, v]) => `- ${k}: ${v}`);
+    const title = encodeURIComponent(`[بيانات] ${kind}`);
+    const body = encodeURIComponent(
+      `**ما هو الخطأ؟**\n\n\n**المرجع أو الدليل**\n\n\n---\n${lines.join("\n")}\n- الصفحة: ${location.href}\n- التاريخ: ${new Date().toISOString().slice(0, 10)}\n`
+    );
+    return `https://github.com/azzubairx/pharmawise/issues/new?title=${title}&body=${body}&labels=data-error`;
+  }
+
+  function mailtoReport(kind, fields) {
+    const lines = Object.entries(fields || {}).map(([k, v]) => `${k}: ${v}`);
+    const subject = encodeURIComponent(`[بيانات PharmaWise] ${kind}`);
+    const body = encodeURIComponent(`${lines.join("\n")}\n\nالصفحة: ${location.href}\nالتاريخ: ${new Date().toISOString().slice(0, 10)}\n\nما هو الخطأ؟\n\n\nالمرجع أو الدليل:\n`);
+    return `mailto:contact@azzubair.ly?subject=${subject}&body=${body}`;
+  }
+
+  function wireReportLinks() {
+    document.querySelectorAll("[data-report]").forEach((a) => {
+      const kind = a.dataset.report || "خطأ في البيانات";
+      a.href = reportUrl(kind, {});
+      a.target = "_blank";
+      a.rel = "noopener";
+    });
+  }
+
+  // ---- Print -----------------------------------------------------------
+  function printSheet(html) {
+    let sheet = document.getElementById("print-sheet");
+    if (!sheet) {
+      sheet = document.createElement("section");
+      sheet.id = "print-sheet";
+      sheet.className = "print-sheet";
+      document.body.append(sheet);
+    }
+    sheet.innerHTML = html;
+    window.print();
+  }
+
+  function printFooter() {
+    return `<footer class="ps-foot"><span>PharmaWise — azzubair.ly/pharmawise</span><span>طُبع في ${new Date().toLocaleDateString("en-GB")}</span></footer>`;
+  }
+
+  // ---- Offline shell ---------------------------------------------------
+  const ONLINE_CHIP = "أنت دون اتصال. الصفحات والأدوية المحفوظة تعمل، والجديد يحتاج اتصالًا.";
+
+  function chip(text, actionLabel, action) {
+    const node = document.createElement("div");
+    node.className = "offline-chip";
+    node.setAttribute("role", "status");
+    const label = document.createElement("span");
+    label.textContent = text;
+    node.append(label);
+    if (actionLabel && action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip-action";
+      button.textContent = actionLabel;
+      button.addEventListener("click", action);
+      node.append(button);
+    }
+    document.body.append(node);
+    return node;
+  }
+
+  let offlineChip = null;
+  function syncNetworkState() {
+    if (!navigator.onLine) {
+      if (!offlineChip) offlineChip = chip(ONLINE_CHIP);
+    } else if (offlineChip) {
+      offlineChip.remove();
+      offlineChip = null;
+    }
+  }
+
+  let updateChip = null;
+  function offerUpdate(worker) {
+    if (updateChip) return;
+    updateChip = chip("تحديث جديد متاح.", "تحديث", () => {
+      if (worker) worker.postMessage("skip-waiting");
+      else location.reload();
+    });
+  }
+
+  function registerSW() {
+    if (!("serviceWorker" in navigator)) return;
+    if (location.protocol !== "https:" && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") return;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+    navigator.serviceWorker
+      .register(ROOT + "sw.js")
+      .then((reg) => {
+        if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener("statechange", () => {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) {
+              offerUpdate(installing);
+            }
+          });
+        });
+      })
+      .catch(() => {});
+    window.addEventListener("online", syncNetworkState);
+    window.addEventListener("offline", syncNetworkState);
+    syncNetworkState();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     highlightNav();
     toggleNav();
     fillCounts();
+    wireReportLinks();
+    registerSW();
   });
 
   return {
-    DATA, loadIndex, search, mountSearch, normalizeAr, normalizeEn,
-    num, severity, mechanisms, el, queryParam
+    ROOT, DATA, loadIndex, loadBrands, search, mountSearch, normalizeAr, normalizeEn,
+    num, arCount, severity, sevChip, mechanisms, el, queryParam, pageKey, reportUrl, mailtoReport,
+    printSheet, printFooter
   };
 })();
