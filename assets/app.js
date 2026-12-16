@@ -53,10 +53,10 @@ const PharmaWise = (() => {
   }
 
   const LEVELS = {
-    3: { key: "major", ar: "شديد", en: "Major", glyph: "▲", action: "تجنب الجمع عادةً، أو تدخل فوري وتعديل الخطة العلاجية." },
-    2: { key: "moderate", ar: "متوسط", en: "Moderate", glyph: "◆", action: "مراقبة سريرية أو مخبرية، أو تعديل الجرعة، أو اختيار بديل." },
-    1: { key: "minor", ar: "خفيف", en: "Minor", glyph: "●", action: "أثر سريري محدود، وقد يكفي التعريف به ومراقبة الأعراض." },
-    0: { key: "unknown", ar: "غير محدد", en: "Unknown", glyph: "○", action: "التداخل موثق دون تصنيف شدة في المصدر؛ يُعامل بحذر حتى تتوفر معلومة أدق." }
+    3: { key: "major", ar: "شديد", en: "Major", glyph: "▲", action: "خطر كبير. تجنّب الجمع بينهما عادةً، أو اطلب تدخلًا طبيًا فوريًا." },
+    2: { key: "moderate", ar: "متوسط", en: "Moderate", glyph: "◆", action: "يحتاج انتباهًا. قد يلزم تعديل الجرعة أو دواء بديل أو مراقبة المريض." },
+    1: { key: "minor", ar: "خفيف", en: "Minor", glyph: "●", action: "أثر بسيط. لا يستدعي عادةً تغيير العلاج، ويكفي الانتباه للأعراض." },
+    0: { key: "unknown", ar: "غير محدد", en: "Unknown", glyph: "○", action: "مسجّل دون درجة خطر في المصدر. تعامل معه بحذر." }
   };
 
   function severity(level) {

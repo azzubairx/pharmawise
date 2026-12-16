@@ -83,7 +83,7 @@
     if (!pairs.some((p) => p.y && p.y.o)) return "";
     return `
       <section class="rec-section" id="rec-emergency">
-        <h3>الإجراء أو الترياق الطارئ <span class="count">من قسم فرط الجرعة في ملصق FDA</span></h3>
+        <h3>ماذا تفعل في الطوارئ <span class="count">ما تفعله عند ظهور أعراض التسمم، من ملصق FDA</span></h3>
         ${emergencyGroup("عند ظهور سميّة هذا التداخل", pairs)}
       </section>`;
   }
@@ -93,15 +93,15 @@
     if (!rows || !rows.length) return "";
     return `
       <section class="rec-section" id="rec-food">
-        <h3>تداخلات الغذاء <span class="count">${PharmaWise.arCount(rows.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
-        <p class="lede-sm">الطعام أو الشراب الذي يغيّر امتصاص الدواء أو استقلابه أو أثره. ${EN_NOTE}</p>
+        <h3>مع الطعام والشراب <span class="count">${PharmaWise.arCount(rows.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
+        <p class="lede-sm">أطعمة أو مشروبات قد تغيّر مفعول الدواء أو طريقة امتصاصه. ${EN_NOTE}</p>
         <ul class="data-list">
           ${rows.map((r) => `
             <li>
               <div class="dl-main">
                 <div class="dl-name">${PharmaWise.sevChip(r[0])} <span class="ltr">${esc(r[1])}</span></div>
                 <p class="dl-text">${esc(cut(r[2], 300))}</p>
-                ${r[3] ? `<p class="dl-text"><strong>الإجراء:</strong> ${esc(cut(r[3], 300))}</p>` : ""}
+                ${r[3] ? `<p class="dl-text"><strong>ماذا تفعل:</strong> ${esc(cut(r[3], 300))}</p>` : ""}
                 ${r[4] ? `<p class="dl-refs">${PharmaWise.arCount(r[4], ["مرجع واحد", "مرجعان", "مراجع", "مرجعًا"])}</p>` : ""}
               </div>
             </li>`).join("")}
@@ -113,8 +113,8 @@
     if (!rows || !rows.length) return "";
     return `
       <section class="rec-section" id="rec-disease">
-        <h3>تداخلات المرض <span class="count">${PharmaWise.arCount(rows.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
-        <p class="lede-sm">حالات مرضية قد يزيدها الدواء أو يفقد فعله بسببها. ${EN_NOTE}</p>
+        <h3>مع الحالات المرضية <span class="count">${PharmaWise.arCount(rows.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
+        <p class="lede-sm">حالات مرضية قد تزيد خطر الدواء أو تُضعف مفعوله. ${EN_NOTE}</p>
         <ul class="data-list">
           ${rows.map((r) => `
             <li>
@@ -143,8 +143,8 @@
     const hiddenClasses = Math.max(0, byClass.size - CLASS_CAP);
     return `
       <section class="rec-section" id="rec-dup">
-        <h3>الازدواج العلاجي <span class="count">${PharmaWise.arCount(rows.length, ["منتج واحد", "منتجان", "منتجات", "منتجًا"])} في ${PharmaWise.arCount(byClass.size, ["صنف واحد", "صنفين", "أصناف", "صنفًا"])}</span></h3>
-        <p class="lede-sm">منتجات تجارية تحمل المادة نفسها أو مادة من الصنف نفسه؛ لا تُجمع مع هذا الدواء دون مراجعة.</p>
+        <h3>أدوية من الصنف نفسه <span class="count">${PharmaWise.arCount(rows.length, ["منتج واحد", "منتجان", "منتجات", "منتجًا"])} في ${PharmaWise.arCount(byClass.size, ["صنف واحد", "صنفين", "أصناف", "صنفًا"])}</span></h3>
+        <p class="lede-sm">منتجات تحتوي المادة نفسها أو دواءً من العائلة نفسها. لا تُجمع مع هذا الدواء دون مراجعة الصيدلي.</p>
         ${shown.map(([cls, list]) => `
           <p class="dup-class">${esc(cls || "صنف غير مسمى")} <span class="dup-n">${PharmaWise.num(list.length)}</span></p>
           <ul class="data-list">
@@ -175,7 +175,7 @@
       brands.length ? `
         <section class="rec-section" id="rec-brands">
           <h3>الأسماء التجارية في ليبيا <span class="count">${PharmaWise.arCount(brands.length, ["اسم واحد", "اسمان", "أسماء", "اسمًا"])}</span></h3>
-          <p class="lede-sm">من قائمة المنتجات المتاحة في الدليل الوطني الليبي للأدوية؛ الاسم الدولي يبقى المرجع.</p>
+          <p class="lede-sm">أسماء المنتجات المتاحة في الدليل الوطني الليبي للأدوية. الاسم الدولي هو المرجع.</p>
           <ul class="data-list">
             ${brands.map((b) => `
               <li>
@@ -203,13 +203,13 @@
     return `
       <div class="pair-sheet">
         <div>
-          <p class="breadcrumb mb0">سجل تداخل دوائي</p>
+          <p class="breadcrumb mb0">سجل تداخل بين دواءين</p>
           <div class="pair-head">${PharmaWise.sevChip(level)}</div>
           <h3>${s.ar}: <span class="ltr">${esc(a.n)}</span> مع <span class="ltr">${esc(b.n)}</span></h3>
-          <p class="mb0">${s.action}</p>
-          <p class="mt1 small"><strong>الآلية:</strong> ${mech.length ? mech.map((m) => `${m.ar} (${m.en})`).join("، ") : "غير محددة في السجل"}.</p>
-          ${hit ? `<p class="small mb0"><a href="https://ddinter2.scbdd.com/server/interact/${hit[3]}/" target="_blank" rel="noopener">التوثيق الكامل بالإنجليزية في DDInter</a></p>` :
-            `<p class="small mb0">لا يوجد سجل لهذا الزوج في DDInter 2.0. غياب السجل لا يعني الأمان.</p>`}
+          <p class="mb0"><strong>ماذا يعني ذلك؟</strong> ${s.action}</p>
+          <p class="mt1 small"><strong>طريقة التداخل:</strong> ${mech.length ? mech.map((m) => `${m.ar} (${m.en})`).join("، ") : "غير محددة في السجل"}.</p>
+          ${hit ? `<p class="small mb0"><a href="https://ddinter2.scbdd.com/server/interact/${hit[3]}/" target="_blank" rel="noopener">التفاصيل الكاملة بالإنجليزية في المصدر</a></p>` :
+            `<p class="small mb0">لا يوجد تداخل مسجل بين هذين الدواءين في القاعدة. غياب السجل لا يعني الأمان.</p>`}
         </div>
         ${anyMajor ? emergencyBlock([
           { name: a.n, y: xa && xa.y },
@@ -222,7 +222,7 @@
           <a class="btn btn-ghost btn-sm" data-report-pair href="#" target="_blank" rel="noopener">أبلغ عن خطأ</a>
           <a class="btn btn-ghost btn-sm" data-report-mail href="#">أو بالبريد</a>
         </div>
-        <p class="small muted mb0">الشدة كما صنفها المصدر. راجع النشرة المعتمدة قبل القرار.</p>
+        <p class="small muted mb0">درجة الخطر كما وردت في المصدر. راجع النشرة المعتمدة قبل القرار.</p>
       </div>`;
   }
 
@@ -241,11 +241,11 @@
         <h1>سجل تداخل دوائي</h1>
         <p class="ps-meta">${esc(a.n)}${a.ar ? ` (${esc(a.ar)})` : ""} مع ${esc(b.n)}${b.ar ? ` (${esc(b.ar)})` : ""}</p>
       </div>
-      <p><strong>الشدة:</strong> ${s.glyph} ${s.ar} (${s.en})</p>
-      <p><strong>الإجراء السريري:</strong> ${s.action}</p>
-      <p><strong>الآلية:</strong> ${mech.length ? mech.map((m) => m.ar + " / " + m.en).join("، ") : "غير محددة في السجل"}</p>
+      <p><strong>درجة الخطر:</strong> ${s.glyph} ${s.ar} (${s.en})</p>
+      <p><strong>ماذا تفعل:</strong> ${s.action}</p>
+      <p><strong>طريقة التداخل:</strong> ${mech.length ? mech.map((m) => m.ar + " / " + m.en).join("، ") : "غير محددة في السجل"}</p>
       ${status ? `<h2>الحمل والرضاعة</h2><p><strong>${status.label}${x && x.cat ? ` (فئة LNF ${esc(x.cat)})` : ""}.</strong> ${esc(cut(preg, 600))}</p>` : ""}
-      ${emergency.length ? `<h2>الإجراء أو الترياق الطارئ</h2>${emergency.map((e) => `<p><strong>${esc(e.name)}:</strong> ${esc(cut(e.y.o, 700))}</p>`).join("")}` : ""}
+      ${emergency.length ? `<h2>ماذا تفعل في الطوارئ</h2>${emergency.map((e) => `<p><strong>${esc(e.name)}:</strong> ${esc(cut(e.y.o, 700))}</p>`).join("")}` : ""}
       <h2>المصادر</h2>
       <p>DDInter 2.0 (CC BY-NC-SA 4.0)، الوثيقة: https://ddinter2.scbdd.com/server/interact/${hit ? hit[3] : ""}/<br>
       ${x && x.u ? `الدليل الوطني الليبي للأدوية: ${esc(x.u)}<br>` : ""}
@@ -289,8 +289,8 @@
       ${order.filter((l) => levelRows(l).length).map((l) => `
         <h2>${severity(l).glyph} ${labels[l]} (${PharmaWise.num(levelRows(l).length)})</h2>
         <p>${levelRows(l).map((r) => `${esc(nameOf(r))}${PharmaWise.mechanisms(r[2]).length ? ` — ${PharmaWise.mechanisms(r[2]).map((m) => m.ar).join("، ")}` : ""}`).join(" · ")}</p>`).join("")}
-      ${extras && extras.f && extras.f.length ? `<h2>تداخلات الغذاء</h2><p>${extras.f.map((r) => esc(r[1])).join(" · ")}</p>` : ""}
-      ${extras && extras.d && extras.d.length ? `<h2>تداخلات المرض</h2><p>${extras.d.map((r) => esc(r[1])).join(" · ")}</p>` : ""}
+      ${extras && extras.f && extras.f.length ? `<h2>مع الطعام والشراب</h2><p>${extras.f.map((r) => esc(r[1])).join(" · ")}</p>` : ""}
+      ${extras && extras.d && extras.d.length ? `<h2>مع الحالات المرضية</h2><p>${extras.d.map((r) => esc(r[1])).join(" · ")}</p>` : ""}
       <p class="ps-meta">بيانات DDInter 2.0 (CC BY-NC-SA 4.0) بتغطية حتى ${esc((window.PW_META && window.PW_META.cutoff) || "2023-05")}. ورقة مساعدة، لا تغني عن النشرة المعتمدة.</p>
       ${PharmaWise.printFooter()}
     `);

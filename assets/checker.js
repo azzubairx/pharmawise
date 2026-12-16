@@ -153,25 +153,25 @@
     const majorPairs = pairs.filter((p) => p.level === 3);
 
     box.innerHTML = `
-      <h2 class="mt0">نتيجة الفحص</h2>
+      <h2 class="mt0">النتيجة</h2>
       <div class="checker-summary">
         ${summaryCard(state.drugs.length, "أدوية")}
-        ${summaryCard(pairs.length, "أزواج مسجّلة")}
+        ${summaryCard(pairs.length, "تداخلات مسجلة")}
         ${summaryCard(count(3), "شديد ▲")}
         ${summaryCard(count(2), "متوسط ◆")}
         ${summaryCard(count(1), "خفيف ●")}
         ${summaryCard(count(0), "غير محدد ○")}
-        ${summaryCard(duplications.length, "أصناف مزدوجة")}
-        ${summaryCard(diseaseHits.length, "تداخلات مرض")}
-        ${summaryCard(foodHits.length, "تداخلات غذاء")}
+        ${summaryCard(duplications.length, "أدوية مكررة")}
+        ${summaryCard(diseaseHits.length, "مع الحالات")}
+        ${summaryCard(foodHits.length, "مع الطعام")}
       </div>
 
       <section class="rec-section">
-        <h3>التداخلات الثنائية <span class="count">${PharmaWise.arCount(pairs.length, ["زوج واحد", "زوجان", "أزواج", "زوجًا"])}</span></h3>
+        <h3>التداخلات بين الأدوية <span class="count">${PharmaWise.arCount(pairs.length, ["زوج واحد", "زوجان", "أزواج", "زوجًا"])}</span></h3>
         ${pairs.length ? `
         <div class="table-wrap">
           <table class="data">
-            <thead><tr><th>الزوج</th><th>الشدة</th><th>الآلية</th><th>السجل</th></tr></thead>
+            <thead><tr><th>الدواءان</th><th>درجة الخطر</th><th>طريقة التداخل</th><th>المصدر</th></tr></thead>
             <tbody>
               ${pairs.map((p) => `
                 <tr>
@@ -179,24 +179,24 @@
                     ${p.a.ar || p.b.ar ? `<span class="muted small"> · ${[p.a.ar, p.b.ar].filter(Boolean).join(" · ")}</span>` : ""}</td>
                   <td>${PharmaWise.sevChip(p.level)}</td>
                   <td>${PharmaWise.mechanisms(p.mech).map((m) => `<span class="chip" style="cursor:default;font-size:.74rem;padding:.12rem .5rem">${m.ar}</span>`).join(" ") || '<span class="muted small">—</span>'}</td>
-                  <td><a class="small" href="https://ddinter2.scbdd.com/server/interact/${p.hit[3]}/" target="_blank" rel="noopener">التوثيق</a></td>
+                  <td><a class="small" href="https://ddinter2.scbdd.com/server/interact/${p.hit[3]}/" target="_blank" rel="noopener">المصدر</a></td>
                 </tr>`).join("")}
             </tbody>
           </table>
-        </div>` : `<p class="rec-empty">لا يوجد أي سجل بين الأدوية المختارة في DDInter 2.0. غياب السجل لا يعني الأمان.</p>`}
+        </div>` : `<p class="rec-empty">لا يوجد تداخل مسجل بين الأدوية المختارة. غياب السجل لا يعني الأمان.</p>`}
       </section>
 
       <section class="rec-section">
-        <h3>الازدواج العلاجي <span class="count">${PharmaWise.arCount(duplications.length, ["صنف واحد", "صنفان", "أصناف", "صنفًا"])}</span></h3>
+        <h3>أدوية من الصنف نفسه <span class="count">${PharmaWise.arCount(duplications.length, ["صنف واحد", "صنفان", "أصناف", "صنفًا"])}</span></h3>
         ${duplications.length ? duplications.map(([cls, list]) => `
           <p class="mt1 mb0"><strong>${cls}</strong>: ${list.map((d) => `<span class="ltr">${d.n}</span>`).join("، ")}</p>
-          <p class="small muted mb0">دواءان أو أكثر من الصنف نفسه. راجع إن كان أحدهما بديلًا للآخر أو مكررًا في تركيبة.</p>
-        `).join("") : `<p class="rec-empty">لا دواءين من الصنف العلاجي نفسه في القائمة.</p>`}
+          <p class="small muted mb0">هذه الأدوية من العائلة نفسها. راجع مع الصيدلي إن كان أحدها يغني عن الآخر أو كان مكررًا.</p>
+        `).join("") : `<p class="rec-empty">لا توجد أدوية من الصنف نفسه في القائمة.</p>`}
       </section>
 
       ${majorPairs.length ? `
       <section class="rec-section">
-        <h3>الإجراء أو الترياق الطارئ للتداخلات الشديدة <span class="count">${PharmaWise.arCount(majorPairs.length, ["زوج واحد", "زوجان", "أزواج", "زوجًا"])}</span></h3>
+        <h3>ماذا تفعل عند التداخل الشديد <span class="count">${PharmaWise.arCount(majorPairs.length, ["زوج واحد", "زوجان", "أزواج", "زوجًا"])}</span></h3>
         ${majorPairs.map((p) => {
           const ia = state.drugs.findIndex((d) => d.i === p.a.i);
           const ib = state.drugs.findIndex((d) => d.i === p.b.i);
@@ -210,7 +210,7 @@
       </section>` : ""}
 
       <section class="rec-section">
-        <h3>تداخلات المرض <span class="count">${PharmaWise.arCount(diseaseHits.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
+        <h3>مع الحالات المرضية <span class="count">${PharmaWise.arCount(diseaseHits.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
         ${state.conditions.length ? (diseaseHits.length ? `
           <ul class="data-list">
             ${diseaseHits.map((h) => `
@@ -221,12 +221,12 @@
                 </div>
                 <div class="dl-meta">${PharmaWise.sevChip(h.level)}</div>
               </li>`).join("")}
-          </ul>` : `<p class="rec-empty">لا سجل مطابق للحالات المختارة.</p>`) :
-          `<p class="rec-empty">لم تُختر حالات مرضية. أضف حالة من الحقل أعلاه لكشف تداخلات المرض.</p>`}
+          </ul>` : `<p class="rec-empty">لا توجد تداخلات مسجلة مع الحالات المختارة.</p>`) :
+          `<p class="rec-empty">لم تختر حالات مرضية. أضف حالة من الحقل أعلاه.</p>`}
       </section>
 
       <section class="rec-section">
-        <h3>تداخلات الغذاء <span class="count">${PharmaWise.arCount(foodHits.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
+        <h3>مع الطعام والشراب <span class="count">${PharmaWise.arCount(foodHits.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
         ${foodHits.length ? `
           <ul class="data-list">
             ${foodHits.slice(0, 30).map((h) => `
@@ -238,18 +238,18 @@
                 </div>
                 <div class="dl-meta">${PharmaWise.sevChip(h.level)}</div>
               </li>`).join("")}
-          </ul>` : `<p class="rec-empty">لا تداخلات غذاء مسجلة لهذه الأدوية في القاعدة.</p>`}
+          </ul>` : `<p class="rec-empty">لا توجد تداخلات مسجلة مع الطعام لهذه الأدوية.</p>`}
       </section>
 
       <div class="pair-actions">
-        <button class="btn btn-primary" id="print-check" type="button">طباعة نتيجة الفحص</button>
+        <button class="btn btn-primary" id="print-check" type="button">طباعة النتيجة</button>
         <a class="btn btn-ghost btn-sm" id="report-check" href="#" target="_blank" rel="noopener">أبلغ عن خطأ</a>
       </div>
       <p class="small muted">الفحص يغطي ما سجله DDInter 2.0 حتى <span data-cutoff>2023-05</span>. غياب السجل لا يعني الأمان.</p>
     `;
 
     $("#print-check").addEventListener("click", printResults);
-    $("#report-check").href = PharmaWise.reportUrl("خطأ في فاحص تعدد الأدوية", {
+    $("#report-check").href = PharmaWise.reportUrl("خطأ في الفاحص", {
       "الأدوية": state.drugs.map((d) => d.n).join("، "),
       "الحالات": state.conditions.join("، ") || "لا شيء"
     });
@@ -259,20 +259,20 @@
     const { pairs, duplications, diseaseHits, foodHits } = state.results;
     PharmaWise.printSheet(`
       <div class="ps-head">
-        <p class="ps-brand">PHARMAWISE · azzubair.ly/pharmawise · فاحص تعدد الأدوية</p>
+        <p class="ps-brand">PHARMAWISE · azzubair.ly/pharmawise · الفاحص</p>
         <h1>ملخص فحص ${PharmaWise.num(state.drugs.length)} أدوية</h1>
         <p class="ps-meta">${state.drugs.map((d) => d.n).join(" · ")}</p>
       </div>
-      <h2>الأزواج الدوائية</h2>
+      <h2>التداخلات بين الأدوية</h2>
       <table>
-        <thead><tr><th>الزوج</th><th>الشدة</th><th>الآلية</th></tr></thead>
+        <thead><tr><th>الدواءان</th><th>درجة الخطر</th><th>طريقة التداخل</th></tr></thead>
         <tbody>
           ${pairs.map((p) => `<tr><td>${p.a.n} + ${p.b.n}</td><td>${PharmaWise.severity(p.level).glyph} ${PharmaWise.severity(p.level).ar}</td><td>${PharmaWise.mechanisms(p.mech).map((m) => m.ar).join("، ") || "—"}</td></tr>`).join("")}
         </tbody>
       </table>
-      ${duplications.length ? `<h2>الازدواج العلاجي</h2>${duplications.map(([cls, list]) => `<p><strong>${cls}:</strong> ${list.map((d) => d.n).join("، ")}</p>`).join("")}` : ""}
-      ${diseaseHits.length ? `<h2>تداخلات المرض</h2>${diseaseHits.map((h) => `<p><strong>${h.drug.n}:</strong> ${h.disease || ""} — ${String(h.text || "").slice(0, 300)}</p>`).join("")}` : ""}
-      ${foodHits.length ? `<h2>تداخلات الغذاء</h2>${foodHits.slice(0, 20).map((h) => `<p><strong>${h.drug.n} · ${h.food}:</strong> ${String(h.text || "").slice(0, 240)}</p>`).join("")}` : ""}
+      ${duplications.length ? `<h2>أدوية من الصنف نفسه</h2>${duplications.map(([cls, list]) => `<p><strong>${cls}:</strong> ${list.map((d) => d.n).join("، ")}</p>`).join("")}` : ""}
+      ${diseaseHits.length ? `<h2>مع الحالات المرضية</h2>${diseaseHits.map((h) => `<p><strong>${h.drug.n}:</strong> ${h.disease || ""} — ${String(h.text || "").slice(0, 300)}</p>`).join("")}` : ""}
+      ${foodHits.length ? `<h2>مع الطعام والشراب</h2>${foodHits.slice(0, 20).map((h) => `<p><strong>${h.drug.n} · ${h.food}:</strong> ${String(h.text || "").slice(0, 240)}</p>`).join("")}` : ""}
       <p class="ps-meta">بيانات DDInter 2.0 (CC BY-NC-SA 4.0) بتغطية حتى ${(window.PW_META && window.PW_META.cutoff) || "2023-05"}. هذه الورقة أداة مساعدة وليست بديلًا عن النشرة المعتمدة.</p>
       ${PharmaWise.printFooter()}
     `);

@@ -223,7 +223,7 @@
           <td><a href="#" data-goto="${other.i}">${other.n}</a>${other.ar ? `<span class="muted small"><span class="sep"> · </span>${other.ar}</span>` : ""}</td>
           <td>${sevBadge(row[1])}</td>
           <td>${mechBadges(row[2]) || '<span class="muted small">—</span>'}</td>
-          <td><a class="small" href="https://ddinter2.scbdd.com/server/interact/${row[3]}/" target="_blank" rel="noopener">التوثيق</a></td>
+          <td><a class="small" href="https://ddinter2.scbdd.com/server/interact/${row[3]}/" target="_blank" rel="noopener">المصدر</a></td>
         </tr>`;
       }).join("");
     }
@@ -278,7 +278,7 @@
         box.innerHTML = `
           <div class="pair-head"><span class="sev sev-unknown">لا يوجد سجل</span></div>
           <h3>لا يوجد تداخل مسجل بين ${a.n} و${b.n} في هذه القاعدة.</h3>
-          <p class="mb0">غياب التداخل من القاعدة لا يعني الأمان. راجع النشرة المعتمدة، واحتمال التداخل عبر مؤشرات غير مباشرة مثل CYP أو QT، وحالة المريض.</p>`;
+          <p class="mb0">غياب التداخل من القاعدة لا يعني الأمان. راجع نشرة الدواء المعتمدة واسأل الصيدلي عن حالة المريض.</p>`;
         return;
       }
       box.innerHTML = PharmaWise.renderPair(a, b, hit, xa, xb);

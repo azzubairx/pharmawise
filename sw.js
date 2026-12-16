@@ -9,7 +9,7 @@
  * cache, and a version bump of VERSION below already replaces every entry.
  */
 
-const VERSION = "2026-12-15.3";
+const VERSION = "2026-12-16.2";
 const SHELL_CACHE = `pw-shell-${VERSION}`;
 const DATA_CACHE = `pw-data-${VERSION}`;
 const RUNTIME_CACHE = `pw-runtime-${VERSION}`;

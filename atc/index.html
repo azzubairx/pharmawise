@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>التصنيف الدوائي ATC — PharmaWise</title>
-<meta name="description" content="تصفح 2290 دواءً وفق نظام WHO ATC بخمسة مستويات، من المجموعة التشريحية إلى المادة الفعّالة، مع روابط إلى قاعدة التداخلات.">
-<meta name="theme-color" content="#f6f1e6">
+<title>تصفح الأدوية — PharmaWise</title>
+<meta name="description" content="تصفح 2290 دواءً مرتبة حسب المجموعة العلاجية، وافتح أي دواء لترى تداخلاته. التصنيف العالمي ATC.">
+<meta name="theme-color" content="#ffffff">
 <meta name="author" content="Azzubair Ibrahim">
 <meta name="copyright" content="© 2026 Azzubair Ibrahim. Editorial text licensed CC BY-NC-SA 4.0.">
 <link rel="author" href="https://azzubair.ly">
@@ -13,11 +13,11 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icon-192.png">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts.css?v=20261215">
-<link rel="stylesheet" href="../assets/style.css?v=20261215">
+<link rel="stylesheet" href="../assets/fonts.css?v=20261216">
+<link rel="stylesheet" href="../assets/style.css?v=20261216">
 <script>window.PW_ROOT = "../";</script>
-<script src="../assets/app.js?v=20261215" defer></script>
-<script src="../assets/atc.js?v=20261215" defer></script>
+<script src="../assets/app.js?v=20261216" defer></script>
+<script src="../assets/atc.js?v=20261216" defer></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-N8294W9LHR"></script>
 <script>
@@ -36,20 +36,26 @@
   <div class="container header-in">
     <a class="brand" href="../" aria-label="PharmaWise، الصفحة الرئيسية">
       <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="19" cy="24" r="10.5" fill="none" stroke="#14263a" stroke-width="2.2"/>
-        <circle cx="29" cy="24" r="10.5" fill="none" stroke="#a9782a" stroke-width="2.2"/>
+        <circle cx="19" cy="24" r="10.5" fill="none" stroke="#12212f" stroke-width="2.2"/>
+        <circle cx="29" cy="24" r="10.5" fill="none" stroke="#1c6b85" stroke-width="2.2"/>
+        <path d="M24 13.5v21" stroke="#12212f" stroke-width="1" opacity=".28"/>
       </svg>
-      <span class="brand-text"><span class="brand-name">PharmaWise</span><span class="brand-sub">مرجع الصيدلي للتداخلات الدوائية</span></span>
+      <span class="brand-text"><span class="brand-name">PharmaWise</span><span class="brand-sub">مرجع مبسط للتداخلات الدوائية</span></span>
     </a>
     <nav class="site-nav" aria-label="التنقل الرئيسي">
       <a href="../interactions/">التداخلات</a>
       <a href="../checker/">الفاحص</a>
-      <a href="../atc/" aria-current="page">التصنيف&nbsp;ATC</a>
       <a href="../tools/">الحاسبات</a>
       <a href="../safety/">السلامة</a>
-      <a href="../practice/">الممارسة</a>
-      <a href="../sources/">المصادر</a>
-    
+      <details class="nav-more">
+        <summary class="has-current">المزيد</summary>
+        <div class="nav-more-menu">
+          <a href="../atc/" aria-current="page">التصنيف ATC</a>
+          <a href="../practice/">الممارسة اليومية</a>
+          <a href="../sources/">المصادر</a>
+          <a href="../changelog/">سجل التغييرات</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
@@ -57,9 +63,9 @@
 <main id="main">
   <div class="container page-head">
     <p class="breadcrumb"><a href="../">PharmaWise</a> / التصنيف ATC</p>
-    <span class="eyebrow">القسم الثاني</span>
-    <h1>التصنيف الدوائي ATC</h1>
-    <p>نظام تصنيف دولي تديره منظمة الصحة العالمية، يرتب الأدوية في خمسة مستويات: العضو أو الجهاز، ثم المجموعة العلاجية، ثم المجموعة الدوائية، ثم الصنف الكيميائي، ثم المادة الفعّالة. تصفح الشجرة كاملة، أو انتقل مباشرة إلى تداخلات أي دواء.</p>
+    <span class="eyebrow">تصفح الأدوية</span>
+    <h1>تصفح الأدوية حسب التصنيف</h1>
+    <p>اختر مجموعة دوائية لتصل إلى الأدوية داخلها، ثم افتح أي دواء لترى تداخلاته. هذا التصنيف عالمي تعتمده منظمة الصحة ويعرف باسم ATC.</p>
   </div>
 
   <div class="container">
@@ -119,38 +125,36 @@
       <div class="footer-brand">
         <a class="brand" href="../">
           <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="19" cy="24" r="10.5" fill="none" stroke="#14263a" stroke-width="2.2"/>
-            <circle cx="29" cy="24" r="10.5" fill="none" stroke="#a9782a" stroke-width="2.2"/>
+            <circle cx="19" cy="24" r="10.5" fill="none" stroke="#12212f" stroke-width="2.2"/>
+            <circle cx="29" cy="24" r="10.5" fill="none" stroke="#1c6b85" stroke-width="2.2"/>
           </svg>
           <span class="brand-text"><span class="brand-name">PharmaWise</span></span>
         </a>
-        <p>مرجع صيدلاني عربي مستقل. بيانات التداخلات من DDInter 2.0 برخصة CC BY-NC-SA 4.0.</p>
+        <p>مرجع عربي مبسط للتداخلات الدوائية. بيانات التداخلات من DDInter 2.0.</p>
       </div>
       <div>
-        <h4>الأبواب</h4>
+        <h4>الأقسام</h4>
         <ul>
           <li><a href="../interactions/">التداخلات الدوائية</a></li>
-          <li><a href="../checker/">الفاحص متعدد الأدوية</a></li>
-          <li><a href="../atc/">التصنيف&nbsp;ATC</a></li>
-          <li><a href="../tools/">الحاسبات السريرية</a></li>
+          <li><a href="../checker/">الفاحص</a></li>
+          <li><a href="../atc/">التصنيف ATC</a></li>
+          <li><a href="../tools/">الحاسبات</a></li>
           <li><a href="../safety/">السلامة الدوائية</a></li>
           <li><a href="../practice/">الممارسة اليومية</a></li>
         </ul>
       </div>
       <div>
-        <h4>المرجع</h4>
+        <h4>عن الموقع</h4>
         <ul>
-          <li><a href="../sources/">المنهجية والمصادر</a></li>
+          <li><a href="../sources/">المصادر والمنهجية</a></li>
           <li><a href="../changelog/">سجل التغييرات</a></li>
-          <li><a href="../sources/#licence">الترخيص</a></li>
-          <li><a href="../sources/#rights">حقوق الموقع</a></li>
-          <li><a href="../sources/#disclaimer">إخلاء المسؤولية</a></li>
+          <li><a href="https://azzubair.ly">azzubair.ly</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
       <span>© 2026 PharmaWise. إعداد وتطوير: <a href="https://azzubair.ly">الزُّبَير إبراهيم</a>.</span>
-      <span>لأغراض تعليمية، ولا يغني عن النشرة المعتمدة أو الحكم السريري.</span>
+      <span>للاستعلام والتعليم فقط. تغطية البيانات حتى مايو 2023.</span>
     </div>
   </div>
 </footer>

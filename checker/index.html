@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فاحص تعدد الأدوية — PharmaWise</title>
-<meta name="description" content="افحص حتى اثني عشر دواءً معًا: التداخلات الثنائية، الازدواج العلاجي، تداخلات المرض والغذاء، والإجراء الطارئ للتداخلات الشديدة.">
-<meta name="theme-color" content="#f6f1e6">
+<title>افحص أدويتك معًا — PharmaWise</title>
+<meta name="description" content="أضف أدوية المريض حتى 12 دواءً لترى التداخلات بينها، مع الطعام والحالات المرضية، وما يجب فعله عند التداخل الشديد.">
+<meta name="theme-color" content="#ffffff">
 <meta name="author" content="Azzubair Ibrahim">
 <meta name="copyright" content="© 2026 Azzubair Ibrahim. Editorial text licensed CC BY-NC-SA 4.0.">
 <link rel="author" href="https://azzubair.ly">
 <link rel="canonical" href="https://azzubair.ly/pharmawise/checker/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts.css?v=20261215">
-<link rel="stylesheet" href="../assets/style.css?v=20261215">
+<link rel="stylesheet" href="../assets/fonts.css?v=20261216">
+<link rel="stylesheet" href="../assets/style.css?v=20261216">
 <script>window.PW_ROOT = "../";</script>
-<script src="../assets/app.js?v=20261215" defer></script>
-<script src="../assets/record.js?v=20261215" defer></script>
-<script src="../assets/checker.js?v=20261215" defer></script>
+<script src="../assets/app.js?v=20261216" defer></script>
+<script src="../assets/record.js?v=20261216" defer></script>
+<script src="../assets/checker.js?v=20261216" defer></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-N8294W9LHR"></script>
 <script>
@@ -36,40 +36,46 @@
   <div class="container header-in">
     <a class="brand" href="../" aria-label="PharmaWise، الصفحة الرئيسية">
       <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="19" cy="24" r="10.5" fill="none" stroke="#14263a" stroke-width="2.2"/>
-        <circle cx="29" cy="24" r="10.5" fill="none" stroke="#a9782a" stroke-width="2.2"/>
+        <circle cx="19" cy="24" r="10.5" fill="none" stroke="#12212f" stroke-width="2.2"/>
+        <circle cx="29" cy="24" r="10.5" fill="none" stroke="#1c6b85" stroke-width="2.2"/>
+        <path d="M24 13.5v21" stroke="#12212f" stroke-width="1" opacity=".28"/>
       </svg>
-      <span class="brand-text"><span class="brand-name">PharmaWise</span><span class="brand-sub">مرجع الصيدلي للتداخلات الدوائية</span></span>
+      <span class="brand-text"><span class="brand-name">PharmaWise</span><span class="brand-sub">مرجع مبسط للتداخلات الدوائية</span></span>
     </a>
     <nav class="site-nav" aria-label="التنقل الرئيسي">
       <a href="../interactions/">التداخلات</a>
       <a href="../checker/" aria-current="page">الفاحص</a>
-      <a href="../atc/">التصنيف&nbsp;ATC</a>
       <a href="../tools/">الحاسبات</a>
       <a href="../safety/">السلامة</a>
-      <a href="../practice/">الممارسة</a>
-      <a href="../sources/">المصادر</a>
-    
+      <details class="nav-more">
+        <summary class="">المزيد</summary>
+        <div class="nav-more-menu">
+          <a href="../atc/">التصنيف ATC</a>
+          <a href="../practice/">الممارسة اليومية</a>
+          <a href="../sources/">المصادر</a>
+          <a href="../changelog/">سجل التغييرات</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
 
 <main id="main">
   <div class="container page-head">
-    <p class="breadcrumb"><a href="../">PharmaWise</a> / فاحص تعدد الأدوية</p>
-    <span class="eyebrow">الفاحص السريري</span>
-    <h1>فاحص تعدد الأدوية</h1>
-    <p>أضف حتى اثني عشر دواءً، وأضف الحالات المرضية للمريض إن أردت. يحسب الفاحص كل الأزواج بينها، ويكشف الازدواج العلاجي، ويعرض تداخلات المرض والغذاء، والإجراء الطارئ لكل تداخل شديد. الحساب يجري في متصفحك.</p>
+    <p class="breadcrumb"><a href="../">PharmaWise</a> / فاحص الأدوية</p>
+    <span class="eyebrow">فاحص الأدوية</span>
+    <h1>افحص أدويتك معًا</h1>
+    <p>أضف الأدوية التي يتناولها المريض، وأضف حالاته المرضية إن أردت. سنعرض التداخلات بين الأدوية نفسها، ومع الطعام، ومع الحالات المرضية، ونشرح ما يجب فعله عند الخطر الشديد. الحساب يتم على جهازك.</p>
   </div>
 
   <div class="container">
     <section class="checker-tray" aria-labelledby="tray-title">
-      <h2 id="tray-title" class="mt0" style="font-size:1.2rem">قائمة أدوية المريض</h2>
+      <h2 id="tray-title" class="mt0" style="font-size:1.15rem">أدوية المريض</h2>
       <div class="search-shell" style="max-width:none">
-        <label class="search-label" for="drug-add">أضف دواءً بالاسم الدولي أو التجاري</label>
+        <label class="search-label" for="drug-add">أضف دواءً</label>
         <div class="search-box">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="drug-add" type="search" placeholder="مثال: Warfarin أو وارفارين" autocomplete="off" aria-controls="drug-add-results">
+          <input id="drug-add" type="search" placeholder="اكتب الاسم: Warfarin أو وارفارين" autocomplete="off" aria-controls="drug-add-results">
         </div>
         <div class="search-results" id="drug-add-results" hidden></div>
       </div>
@@ -78,20 +84,20 @@
 
       <hr class="divider">
 
-      <h2 style="font-size:1.2rem">حالات المريض <span class="muted small">اختياري</span></h2>
-      <p class="small muted mt0">اختر الحالات من قائمة DDInter المرضية لكشف تداخلات المرض. لا تُدخل اسم المريض أو أي معرّف شخصي.</p>
+      <h2 style="font-size:1.15rem">حالات مرضية <span class="muted small">اختياري</span></h2>
+      <p class="small muted mt0">اختر حالة أو أكثر لمعرفة الأدوية التي قد تتعارض معها. اكتب اسم الحالة بالإنجليزية كما يظهر في القائمة، ولا تكتب اسم المريض.</p>
       <div class="cond-picker">
-        <label class="search-label" for="cond-search">أضف حالة</label>
+        <label class="search-label" for="cond-search">أضف حالة مرضية</label>
         <div class="search-box" style="max-width:32rem">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="cond-search" type="search" list="cond-list" placeholder="مثال: Chronic kidney disease" autocomplete="off">
+          <input id="cond-search" type="search" list="cond-list" placeholder="مثال: Peptic ulcer" autocomplete="off">
           <datalist id="cond-list"></datalist>
         </div>
       </div>
       <div class="cond-chosen" id="cond-chosen"></div>
 
       <div class="checker-actions">
-        <button class="btn btn-primary" id="run-check" type="button">افحص القائمة</button>
+        <button class="btn btn-primary" id="run-check" type="button">اعرض النتائج</button>
         <button class="btn btn-ghost btn-sm" id="clear-check" type="button">مسح الكل</button>
         <a class="btn btn-ghost btn-sm" data-report="خطأ في الفاحص" href="#" target="_blank" rel="noopener">أبلغ عن خطأ</a>
       </div>
@@ -100,9 +106,9 @@
     <section id="check-results" class="mt2" hidden aria-live="polite"></section>
 
     <section class="prose" style="margin-top:2.6rem">
-      <h2>كيف يُحسب الفحص</h2>
-      <p>لكل زوج من الأدوية المختارة يبحث الفاحص عن السجل في اتجاهي القاعدة. عند اختلاف الشدة بين الاتجاهين تُؤخذ الأعلى، وتُجمع آليات التداخل. التغطية هي تغطية DDInter 2.0، وغياب السجل لا يعني غياب التداخل.</p>
-      <p>لا يُرسل أي إدخال إلى خادم. القائمة تُحسب محليًا وتزول عند إغلاق الصفحة.</p>
+      <h2>كيف يعمل الفاحص</h2>
+      <p>يقارن الفاحص كل زوج من الأدوية المختارة بسجلات DDInter 2.0، ويأخذ الأعلى خطورة عند اختلاف السجلين. ويعرض أيضًا الأدوية المكررة، والتداخلات مع الطعام، والتداخلات مع الحالات المرضية التي اخترتها. غياب السجل لا يعني غياب التداخل.</p>
+      <p>لا تُرسل أي بيانات إلى خادم. القائمة تُحسب على جهازك وتزول عند إغلاق الصفحة.</p>
     </section>
   </div>
 </main>
@@ -113,20 +119,20 @@
       <div class="footer-brand">
         <a class="brand" href="../">
           <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="19" cy="24" r="10.5" fill="none" stroke="#14263a" stroke-width="2.2"/>
-            <circle cx="29" cy="24" r="10.5" fill="none" stroke="#a9782a" stroke-width="2.2"/>
+            <circle cx="19" cy="24" r="10.5" fill="none" stroke="#12212f" stroke-width="2.2"/>
+            <circle cx="29" cy="24" r="10.5" fill="none" stroke="#1c6b85" stroke-width="2.2"/>
           </svg>
           <span class="brand-text"><span class="brand-name">PharmaWise</span></span>
         </a>
-        <p>مرجع صيدلاني عربي مستقل. بيانات التداخلات من DDInter 2.0 برخصة CC BY-NC-SA 4.0.</p>
+        <p>مرجع عربي مبسط للتداخلات الدوائية. بيانات التداخلات من DDInter 2.0.</p>
       </div>
       <div>
-        <h4>الأبواب</h4>
+        <h4>الأقسام</h4>
         <ul>
           <li><a href="../interactions/">التداخلات الدوائية</a></li>
-          <li><a href="../checker/">فاحص تعدد الأدوية</a></li>
-          <li><a href="../atc/">التصنيف&nbsp;ATC</a></li>
-          <li><a href="../tools/">الحاسبات السريرية</a></li>
+          <li><a href="../checker/">الفاحص</a></li>
+          <li><a href="../atc/">التصنيف ATC</a></li>
+          <li><a href="../tools/">الحاسبات</a></li>
           <li><a href="../safety/">السلامة الدوائية</a></li>
           <li><a href="../practice/">الممارسة اليومية</a></li>
         </ul>
@@ -134,15 +140,15 @@
       <div>
         <h4>عن الموقع</h4>
         <ul>
-          <li><a href="../sources/">المصادر والمنهج</a></li>
+          <li><a href="../sources/">المصادر والمنهجية</a></li>
           <li><a href="../changelog/">سجل التغييرات</a></li>
-          <li><a href="https://azzubair.ly" target="_blank" rel="noopener">azzubair.ly</a></li>
+          <li><a href="https://azzubair.ly">azzubair.ly</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 Azzubair Ibrahim. النصوص التحريرية برخصة CC BY-NC-SA 4.0.</span>
-      <span>البيانات تغطي ما نشر حتى <span data-cutoff>2023-05</span>.</span>
+      <span>© 2026 PharmaWise. إعداد وتطوير: <a href="https://azzubair.ly">الزُّبَير إبراهيم</a>.</span>
+      <span>للاستعلام والتعليم فقط. تغطية البيانات حتى مايو 2023.</span>
     </div>
   </div>
 </footer>
