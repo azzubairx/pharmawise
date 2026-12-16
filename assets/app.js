@@ -8,6 +8,8 @@ const PharmaWise = (() => {
   let indexPromise = null;
   let index = null;
   let brandMap = null;
+  let classMap = {};
+  let classPromise = null;
 
   const AR_MAP = {
     "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا",
@@ -114,6 +116,20 @@ const PharmaWise = (() => {
       brandMap = new Map();
     }
     return brandMap;
+  }
+
+  async function loadClasses() {
+    if (!classPromise) {
+      classPromise = fetch(DATA + "classes_ar.json")
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}));
+    }
+    classMap = await classPromise;
+    return classMap;
+  }
+
+  function classAr(name) {
+    return (classMap[name]) || "";
   }
 
   async function loadIndex() {
@@ -374,7 +390,7 @@ const PharmaWise = (() => {
   }
 
   function printFooter() {
-    return `<footer class="ps-foot"><span>PharmaWise — azzubair.ly/pharmawise</span><span>طُبع في ${new Date().toLocaleDateString("en-GB")}</span></footer>`;
+    return `<footer class="ps-foot"><span>PharmaWise · azzubair.ly/pharmawise</span><span>طُبع في ${new Date().toLocaleDateString("en-GB")}</span></footer>`;
   }
 
   // ---- Offline shell ---------------------------------------------------
@@ -456,7 +472,7 @@ const PharmaWise = (() => {
   });
 
   return {
-    ROOT, DATA, loadIndex, loadBrands, search, mountSearch, normalizeAr, normalizeEn,
+    ROOT, DATA, loadIndex, loadBrands, loadClasses, classAr, search, mountSearch, normalizeAr, normalizeEn,
     num, arCount, severity, sevChip, mechanisms, el, queryParam, pageKey, reportUrl, mailtoReport,
     printSheet, printFooter
   };

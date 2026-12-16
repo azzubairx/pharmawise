@@ -40,25 +40,43 @@
     return parts.join(" · ");
   }
 
-  const EN_NOTE = "النص الإنجليزي مقتبس من المصدر كما هو، ولم تُعتمد ترجمة آلية لنص سريري.";
+  const EN_NOTE = "العربية ترجمة آلية لمقتطف من المصدر الإنجليزي عند توفرها، وإلا يُعرض النص الإنجليزي. النص الإنجليزي هو المرجع.";
+
+  function drugName(d) {
+    if (!d) return "";
+    return d.ar
+      ? `${esc(d.ar)} <span class="ltr muted small">${esc(d.n)}</span>`
+      : `<span class="ltr" dir="ltr">${esc(d.n)}</span>`;
+  }
+
+  function drugNamePlain(d) {
+    if (!d) return "";
+    return d.ar ? `${d.ar} (${d.n})` : d.n;
+  }
 
   // ---- Pregnancy and lactation block -----------------------------------
   function pregnancyBlock(x, y) {
-    const pregnancy = (x && x.p) || (y && y.p) || "";
-    if (!pregnancy) return "";
+    const pregnancyEn = (x && x.p) || (y && y.p) || "";
+    if (!pregnancyEn) return "";
+    const pregnancyAr = (x && x.pa) || "";
     const cat = x && x.cat ? x.cat : "";
-    const status = pregStatus(pregnancy, cat);
+    const status = pregStatus(pregnancyEn, cat);
     const lactation = (y && y.l) || "";
     const lact = lactationStatus(lactation);
-    const body = (x && x.p) || (y && y.p);
     const tag = (x && x.p) ? (cat ? `فئة LNF ${esc(cat)}` : "الدليل الوطني الليبي") : "ملصق FDA";
+    const body = pregnancyAr
+      ? `<div class="ar-quote">${esc(cut(pregnancyAr, 360))}</div>`
+      : `<div class="en-quote"><span class="en-tag">نص إنجليزي</span> <span class="ltr" lang="en" dir="ltr">${esc(cut(pregnancyEn, 320))}</span></div>`;
+    const lactBody = lactation
+      ? `<div class="en-quote"><span class="en-tag">الإرضاع، نص إنجليزي</span> <span class="ltr" lang="en" dir="ltr">${esc(cut(lactation, 220))}</span></div>`
+      : "";
     return `
       <section class="rec-section" id="rec-pregnancy">
         <h3>الحمل والرضاعة <span class="preg-tag">${tag}</span></h3>
         <div class="preg-card ${status.key === "major" ? "is-caution" : ""}">
           <p><strong>${status.label}.</strong> ${lact ? `${lact.label}.` : ""}</p>
-          <div class="en-quote">${esc(cut(body, 320))}</div>
-          ${lactation ? `<div class="en-quote">${esc(cut(lactation, 220))}</div>` : ""}
+          ${body}
+          ${lactBody}
           <p class="src">${sourceTag(x, y)}</p>
         </div>
       </section>`;
@@ -71,11 +89,17 @@
     return `
       <div class="emergency">
         <h3><span aria-hidden="true">▲</span> ${esc(title)}</h3>
-        ${usable.map((p) => `
+        ${usable.map((p) => {
+          const ar = p.y.oa || "";
+          const body = ar
+            ? `<div class="ar-quote">${esc(cut(ar, 420))}</div>`
+            : `<div class="en-quote"><span class="en-tag">نص إنجليزي</span> <span class="ltr" lang="en" dir="ltr">${esc(cut(p.y.o, 420))}</span></div>`;
+          return `
           <div class="em-drug">${esc(p.name)}</div>
-          <div class="en-quote">${esc(cut(p.y.o, 420))}</div>
-          <p class="src">${sourceTag(null, p.y)}${p.y.d ? ` · نسخة الملصق ${esc(p.y.d)}` : ""}</p>`).join("")}
-        <p class="small">هذا نص الملصق الإنجليزي كما هو، وليس ترجمة. القرار السريري ووسائل العلاج تعتمد على الحالة والمكان.</p>
+          ${body}
+          <p class="src">${sourceTag(null, p.y)}${p.y.d ? ` · نسخة الملصق ${esc(p.y.d)}` : ""}</p>`;
+        }).join("")}
+        <p class="small">العربية ترجمة آلية لمقتطف من ملصق FDA عند توفرها، وإلا فالنص الإنجليزي. الملصق الأصلي هو المرجع، والقرار السريري يعتمد على الحالة والمكان.</p>
       </div>`;
   }
 
@@ -96,15 +120,29 @@
         <h3>مع الطعام والشراب <span class="count">${PharmaWise.arCount(rows.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
         <p class="lede-sm">أطعمة أو مشروبات قد تغيّر مفعول الدواء أو طريقة امتصاصه. ${EN_NOTE}</p>
         <ul class="data-list">
-          ${rows.map((r) => `
+          ${rows.map((r) => {
+            const nameAr = r[6] || "";
+            const textAr = r[7] || "";
+            const actionAr = r[8] || "";
+            const name = nameAr
+              ? `${esc(nameAr)}${r[1] ? ` <span class="ltr muted small">${esc(r[1])}</span>` : ""}`
+              : `<span class="ltr" lang="en" dir="ltr">${esc(r[1])}</span>`;
+            const text = textAr
+              ? `<p class="dl-text">${esc(textAr)}</p>`
+              : `<p class="dl-text"><span class="en-tag">نص إنجليزي</span> <span class="ltr" lang="en" dir="ltr">${esc(cut(r[2], 300))}</span></p>`;
+            const action = actionAr
+              ? `<p class="dl-text"><strong>ماذا تفعل:</strong> ${esc(actionAr)}</p>`
+              : (r[3] ? `<p class="dl-text"><strong>ماذا تفعل:</strong> <span class="ltr" lang="en" dir="ltr">${esc(cut(r[3], 300))}</span></p>` : "");
+            return `
             <li>
               <div class="dl-main">
-                <div class="dl-name">${PharmaWise.sevChip(r[0])} <span class="ltr">${esc(r[1])}</span></div>
-                <p class="dl-text">${esc(cut(r[2], 300))}</p>
-                ${r[3] ? `<p class="dl-text"><strong>ماذا تفعل:</strong> ${esc(cut(r[3], 300))}</p>` : ""}
+                <div class="dl-name">${PharmaWise.sevChip(r[0])} ${name}</div>
+                ${text}
+                ${action}
                 ${r[4] ? `<p class="dl-refs">${PharmaWise.arCount(r[4], ["مرجع واحد", "مرجعان", "مراجع", "مرجعًا"])}</p>` : ""}
               </div>
-            </li>`).join("")}
+            </li>`;
+          }).join("")}
         </ul>
       </section>`;
   }
@@ -116,14 +154,24 @@
         <h3>مع الحالات المرضية <span class="count">${PharmaWise.arCount(rows.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
         <p class="lede-sm">حالات مرضية قد تزيد خطر الدواء أو تُضعف مفعوله. ${EN_NOTE}</p>
         <ul class="data-list">
-          ${rows.map((r) => `
+          ${rows.map((r) => {
+            const nameAr = r[5] || "";
+            const textAr = r[6] || "";
+            const name = nameAr
+              ? `${esc(nameAr)}${r[1] ? ` <span class="ltr muted small">${esc(r[1])}</span>` : ""}`
+              : `<span class="ltr" lang="en" dir="ltr">${esc(r[1])}</span>`;
+            const text = textAr
+              ? `<p class="dl-text">${esc(textAr)}</p>`
+              : `<p class="dl-text"><span class="en-tag">نص إنجليزي</span> <span class="ltr" lang="en" dir="ltr">${esc(cut(r[2], 320))}</span></p>`;
+            return `
             <li>
               <div class="dl-main">
-                <div class="dl-name">${PharmaWise.sevChip(r[0])} <span class="ltr">${esc(r[1])}</span></div>
-                <p class="dl-text">${esc(cut(r[2], 340))}</p>
+                <div class="dl-name">${PharmaWise.sevChip(r[0])} ${name}</div>
+                ${text}
                 ${r[3] ? `<p class="dl-refs">${PharmaWise.arCount(r[3], ["مرجع واحد", "مرجعان", "مراجع", "مرجعًا"])}</p>` : ""}
               </div>
-            </li>`).join("")}
+            </li>`;
+          }).join("")}
         </ul>
       </section>`;
   }
@@ -145,8 +193,13 @@
       <section class="rec-section" id="rec-dup">
         <h3>أدوية من الصنف نفسه <span class="count">${PharmaWise.arCount(rows.length, ["منتج واحد", "منتجان", "منتجات", "منتجًا"])} في ${PharmaWise.arCount(byClass.size, ["صنف واحد", "صنفين", "أصناف", "صنفًا"])}</span></h3>
         <p class="lede-sm">منتجات تحتوي المادة نفسها أو دواءً من العائلة نفسها. لا تُجمع مع هذا الدواء دون مراجعة الصيدلي.</p>
-        ${shown.map(([cls, list]) => `
-          <p class="dup-class">${esc(cls || "صنف غير مسمى")} <span class="dup-n">${PharmaWise.num(list.length)}</span></p>
+        ${shown.map(([cls, list]) => {
+          const clsAr = (list[0] && list[0].ca) || "";
+          const clsLabel = clsAr
+            ? `${esc(clsAr)}${cls ? ` <span class="ltr muted small">${esc(cls)}</span>` : ""}`
+            : esc(cls || "صنف غير مسمى");
+          return `
+          <p class="dup-class">${clsLabel} <span class="dup-n">${PharmaWise.num(list.length)}</span></p>
           <ul class="data-list">
             ${list.slice(0, ITEM_CAP).map((r) => `
               <li>
@@ -155,7 +208,8 @@
                   ${r.i && r.i !== r.t ? `<p class="dl-text ltr">${esc(r.i)}</p>` : ""}
                 </div>
               </li>`).join("")}
-          </ul>`).join("")}
+          </ul>`;
+        }).join("")}
         ${hiddenItems || hiddenClasses
           ? `<p class="dup-more">${[
               hiddenItems ? `${PharmaWise.arCount(hiddenItems, ["منتج واحد لم يُعرض", "منتجان لم يُعرضا", "منتجات لم تُعرض", "منتجًا لم يُعرض"])}` : "",
@@ -205,15 +259,15 @@
         <div>
           <p class="breadcrumb mb0">سجل تداخل بين دواءين</p>
           <div class="pair-head">${PharmaWise.sevChip(level)}</div>
-          <h3>${s.ar}: <span class="ltr">${esc(a.n)}</span> مع <span class="ltr">${esc(b.n)}</span></h3>
+          <h3>${s.ar}: ${drugName(a)} مع ${drugName(b)}</h3>
           <p class="mb0"><strong>ماذا يعني ذلك؟</strong> ${s.action}</p>
           <p class="mt1 small"><strong>طريقة التداخل:</strong> ${mech.length ? mech.map((m) => `${m.ar} (${m.en})`).join("، ") : "غير محددة في السجل"}.</p>
           ${hit ? `<p class="small mb0"><a href="https://ddinter2.scbdd.com/server/interact/${hit[3]}/" target="_blank" rel="noopener">التفاصيل الكاملة بالإنجليزية في المصدر</a></p>` :
             `<p class="small mb0">لا يوجد تداخل مسجل بين هذين الدواءين في القاعدة. غياب السجل لا يعني الأمان.</p>`}
         </div>
         ${anyMajor ? emergencyBlock([
-          { name: a.n, y: xa && xa.y },
-          { name: b.n, y: xb && xb.y }
+          { name: drugNamePlain(a), y: xa && xa.y },
+          { name: drugNamePlain(b), y: xb && xb.y }
         ]) : ""}
         ${pregnancyBlock(xa && xa.x, xa && xa.y)}
         ${pregnancyBlock(xb && xb.x, xb && xb.y)}
@@ -232,26 +286,30 @@
     const mech = hit ? PharmaWise.mechanisms(hit[2]) : [];
     const x = (xa && xa.x) || (xb && xb.x) || null;
     const y = (xa && xa.y) || (xb && xb.y) || null;
-    const preg = (x && x.p) || (y && y.p) || "";
-    const status = preg ? pregStatus(preg, x && x.cat) : null;
-    const emergency = [xa, xb].map((e, i) => ({ name: i ? b.n : a.n, y: e && e.y })).filter((e) => e.y && e.y.o);
+    const pregEn = (x && x.p) || (y && y.p) || "";
+    const pregAr = (x && x.pa) || "";
+    const status = pregEn ? pregStatus(pregEn, x && x.cat) : null;
+    const emergency = [xa, xb].map((e, i) => ({ name: drugNamePlain(i ? b : a), y: e && e.y })).filter((e) => e.y && e.y.o);
     PharmaWise.printSheet(`
       <div class="ps-head">
         <p class="ps-brand">PHARMAWISE · azzubair.ly/pharmawise</p>
         <h1>سجل تداخل دوائي</h1>
-        <p class="ps-meta">${esc(a.n)}${a.ar ? ` (${esc(a.ar)})` : ""} مع ${esc(b.n)}${b.ar ? ` (${esc(b.ar)})` : ""}</p>
+        <p class="ps-meta">${esc(drugNamePlain(a))} مع ${esc(drugNamePlain(b))}</p>
       </div>
       <p><strong>درجة الخطر:</strong> ${s.glyph} ${s.ar} (${s.en})</p>
       <p><strong>ماذا تفعل:</strong> ${s.action}</p>
       <p><strong>طريقة التداخل:</strong> ${mech.length ? mech.map((m) => m.ar + " / " + m.en).join("، ") : "غير محددة في السجل"}</p>
-      ${status ? `<h2>الحمل والرضاعة</h2><p><strong>${status.label}${x && x.cat ? ` (فئة LNF ${esc(x.cat)})` : ""}.</strong> ${esc(cut(preg, 600))}</p>` : ""}
-      ${emergency.length ? `<h2>ماذا تفعل في الطوارئ</h2>${emergency.map((e) => `<p><strong>${esc(e.name)}:</strong> ${esc(cut(e.y.o, 700))}</p>`).join("")}` : ""}
+      ${status ? `<h2>الحمل والرضاعة</h2><p><strong>${status.label}${x && x.cat ? ` (فئة LNF ${esc(x.cat)})` : ""}.</strong> ${pregAr ? esc(cut(pregAr, 600)) : `${esc(cut(pregEn, 600))} <span class="ps-meta">(نص إنجليزي)</span>`}</p>` : ""}
+      ${emergency.length ? `<h2>ماذا تفعل في الطوارئ</h2>${emergency.map((e) => {
+        const body = e.y.oa ? cut(e.y.oa, 700) : `${cut(e.y.o, 700)} (نص إنجليزي)`;
+        return `<p><strong>${esc(e.name)}:</strong> ${esc(body)}</p>`;
+      }).join("")}` : ""}
       <h2>المصادر</h2>
       <p>DDInter 2.0 (CC BY-NC-SA 4.0)، الوثيقة: https://ddinter2.scbdd.com/server/interact/${hit ? hit[3] : ""}/<br>
       ${x && x.u ? `الدليل الوطني الليبي للأدوية: ${esc(x.u)}<br>` : ""}
       ${y && y.s ? `ملصق FDA: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${esc(y.s)}<br>` : ""}
       تاريخ البيانات: تغطية حتى ${esc((window.PW_META && window.PW_META.cutoff) || "2023-05")}.</p>
-      <p class="ps-meta">هذه الورقة أداة مساعدة وليست بديلًا عن النشرة المعتمدة أو الحكم الصيدلاني.</p>
+      <p class="ps-meta">العربية ترجمة آلية لمقتطفات المصدر الإنجليزي عند توفرها؛ النص الإنجليزي هو المرجع. هذه الورقة أداة مساعدة وليست بديلًا عن النشرة المعتمدة أو الحكم الصيدلاني.</p>
       ${PharmaWise.printFooter()}
     `);
   }
@@ -277,21 +335,33 @@
     const order = [3, 2, 1, 0];
     const nameOf = (row) => {
       const partner = window.PW_BY_ID && window.PW_BY_ID.get(row[0]);
-      return partner ? partner.n : row[0];
+      return partner ? drugNamePlain(partner) : row[0];
     };
     const labels = { 3: "شديد", 2: "متوسط", 1: "خفيف", 0: "غير محدد" };
+    const drugTitle = drug.ar ? `${drug.ar} (${drug.n})` : drug.n;
+    const clsAr = PharmaWise.classAr ? PharmaWise.classAr(drug.c) : "";
+    const clsLabel = clsAr ? `${clsAr} (${drug.c})` : (drug.cls || drug.c || "");
     PharmaWise.printSheet(`
       <div class="ps-head">
         <p class="ps-brand">PHARMAWISE · azzubair.ly/pharmawise</p>
-        <h1>تداخلات ${esc(drug.n)}${drug.ar ? ` (${esc(drug.ar)})` : ""}</h1>
-        <p class="ps-meta">${PharmaWise.num(rows.length)} تداخلًا مسجلًا · ${drug.atc ? esc(drug.atc) : ""} ${drug.cls ? `· ${esc(drug.cls)}` : ""}</p>
+        <h1>تداخلات ${esc(drugTitle)}</h1>
+        <p class="ps-meta">${PharmaWise.num(rows.length)} تداخلًا مسجلًا · ${drug.atc ? esc(drug.atc) : ""} ${clsLabel ? `· ${esc(clsLabel)}` : ""}</p>
       </div>
       ${order.filter((l) => levelRows(l).length).map((l) => `
-        <h2>${severity(l).glyph} ${labels[l]} (${PharmaWise.num(levelRows(l).length)})</h2>
-        <p>${levelRows(l).map((r) => `${esc(nameOf(r))}${PharmaWise.mechanisms(r[2]).length ? ` — ${PharmaWise.mechanisms(r[2]).map((m) => m.ar).join("، ")}` : ""}`).join(" · ")}</p>`).join("")}
-      ${extras && extras.f && extras.f.length ? `<h2>مع الطعام والشراب</h2><p>${extras.f.map((r) => esc(r[1])).join(" · ")}</p>` : ""}
-      ${extras && extras.d && extras.d.length ? `<h2>مع الحالات المرضية</h2><p>${extras.d.map((r) => esc(r[1])).join(" · ")}</p>` : ""}
-      <p class="ps-meta">بيانات DDInter 2.0 (CC BY-NC-SA 4.0) بتغطية حتى ${esc((window.PW_META && window.PW_META.cutoff) || "2023-05")}. ورقة مساعدة، لا تغني عن النشرة المعتمدة.</p>
+        <h2>${sev(l).glyph} ${labels[l]} (${PharmaWise.num(levelRows(l).length)})</h2>
+        <p>${levelRows(l).map((r) => `${esc(nameOf(r))}${PharmaWise.mechanisms(r[2]).length ? ` · ${PharmaWise.mechanisms(r[2]).map((m) => m.ar).join("، ")}` : ""}`).join(" · ")}</p>`).join("")}
+      ${extras && extras.f && extras.f.length ? `<h2>مع الطعام والشراب</h2>${extras.f.map((r) => {
+        const name = r[6] || r[1];
+        const text = r[7] || `${cut(r[2], 260)} (نص إنجليزي)`;
+        const action = r[8] || (r[3] ? `${cut(r[3], 220)} (نص إنجليزي)` : "");
+        return `<p><strong>${esc(name)}:</strong> ${esc(text)}${action ? ` <strong>ماذا تفعل:</strong> ${esc(action)}` : ""}</p>`;
+      }).join("")}` : ""}
+      ${extras && extras.d && extras.d.length ? `<h2>مع الحالات المرضية</h2>${extras.d.map((r) => {
+        const name = r[5] || r[1];
+        const text = r[6] || `${cut(r[2], 260)} (نص إنجليزي)`;
+        return `<p><strong>${esc(name)}:</strong> ${esc(text)}</p>`;
+      }).join("")}` : ""}
+      <p class="ps-meta">العربية ترجمة آلية للعناصر المعروضة عند توفرها، وإلا فالنص الإنجليزي. بيانات DDInter 2.0 (CC BY-NC-SA 4.0) بتغطية حتى ${esc((window.PW_META && window.PW_META.cutoff) || "2023-05")}. ورقة مساعدة، لا تغني عن النشرة المعتمدة.</p>
       ${PharmaWise.printFooter()}
     `);
   }

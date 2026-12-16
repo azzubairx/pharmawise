@@ -137,6 +137,31 @@ def tidy_label(text: str) -> str:
     return text.strip()
 
 
+# ---- Arabic rendering ------------------------------------------------------
+# Extra Arabic fields are produced with DeepL Free and reviewed for script and
+# tanwin placement. They are display aids only; the English source stays the
+# clinical reference. See scripts/extra_ar.json and scripts/README.md.
+TRANSLATIONS = load_json(ROOT / "scripts" / "extra_ar.json", {})
+
+
+def norm_space(text: str) -> str:
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def cut_source(text: str, limit: int) -> str:
+    """Mirror the cut() helper in assets/record.js for lookup keys."""
+    t = norm_space(text)
+    if len(t) <= limit:
+        return t
+    head = t[:limit]
+    stop = max(head.rfind(". "), head.rfind("; "))
+    return (head[:stop + 1] if stop > limit * 0.55 else head) + "…"
+
+
+def tr(bucket: str, text: str) -> str:
+    return TRANSLATIONS.get(bucket, {}).get(norm_space(text), "")
+
+
 def main() -> None:
     drugs = json.loads((OUT / "drugs.json").read_text(encoding="utf-8"))
     by_name = {}
@@ -271,27 +296,40 @@ def main() -> None:
     for drug in drugs:
         did = drug["i"]
         raw = load_json(RAW / "other" / f"{did}.json", {})
-        food = [
-            [int(r.get("level") or 0), r.get("foodName", ""), r.get("newInteraction", ""),
-             r.get("newManagement", ""), len([x for x in (r.get("references") or "").split("|") if x.strip()]),
-             r.get("interaction_id")]
-            for r in raw.get("food", [])
-        ]
-        dis = [
-            [int(r.get("level") or 0), r.get("diseaseName", ""), r.get("text", ""),
-             len([x for x in (r.get("references") or "").split("|") if x.strip()]),
-             r.get("interaction_id")]
-            for r in raw.get("dis", [])
-        ]
+        food = []
+        for r in raw.get("food", []):
+            name = r.get("foodName", "")
+            text = r.get("newInteraction", "")
+            action = r.get("newManagement", "")
+            food.append([
+                int(r.get("level") or 0), name, text, action,
+                len([x for x in (r.get("references") or "").split("|") if x.strip()]),
+                r.get("interaction_id"),
+                tr("foodNames", name),
+                tr("foodTexts", cut_source(text, 420)),
+                tr("foodActions", cut_source(action, 420)) if action else "",
+            ])
+        dis = []
+        for r in raw.get("dis", []):
+            name = r.get("diseaseName", "")
+            text = r.get("text", "")
+            dis.append([
+                int(r.get("level") or 0), name, text,
+                len([x for x in (r.get("references") or "").split("|") if x.strip()]),
+                r.get("interaction_id"),
+                tr("diseaseNames", name),
+                tr("diseaseTexts", cut_source(text, 420)),
+            ])
         dup = [
             {"t": r.get("drugmulti_trade", ""), "i": r.get("drugmulti", ""),
-             "c": r.get("drugtype", ""), "w": r.get("warning", ""), "n": r.get("note", "")}
+             "c": r.get("drugtype", ""), "ca": tr("dupClasses", r.get("drugtype", "")),
+             "w": r.get("warning", ""), "n": r.get("note", "")}
             for r in raw.get("multi", [])
         ]
         for row in food:
             foods.add(row[1])
         for row in dis:
-            diseases.setdefault(row[1], {"n": row[1], "c": 0})["c"] += 1
+            diseases.setdefault(row[1], {"n": row[1], "a": tr("diseaseNames", row[1]), "c": 0})["c"] += 1
 
         lnf = lnf_items.get(did)
         label = labels.get(did)
@@ -309,7 +347,11 @@ def main() -> None:
             stats["dup"] += len(dup)
             stats["dup_drugs"] += 1
         if lnf:
-            payload["x"] = lnf
+            lnf_out = dict(lnf)
+            preg_ar = tr("xPreg", lnf.get("p", ""))
+            if preg_ar:
+                lnf_out["pa"] = preg_ar
+            payload["x"] = lnf_out
             stats["lnf"] += 1
             for brand in lnf["b"]:
                 name = clean_brand(brand["b"])
@@ -320,13 +362,18 @@ def main() -> None:
                     seen_brands.add(key)
                     brand_rows.append([name, did, "lnf", brand.get("m", ""), brand.get("s", ""), brand.get("c", "")])
         if label:
-            payload["y"] = {
+            overdose = tidy_label(label.get("overdosage", ""))
+            y_out = {
                 "p": tidy_label(label.get("pregnancy", "")),
                 "l": tidy_label(label.get("lactation", "")),
-                "o": tidy_label(label.get("overdosage", "")),
+                "o": overdose,
                 "s": label.get("set_id", ""),
                 "d": label.get("effective_time", ""),
             }
+            overdose_ar = tr("yOverdose", cut_source(overdose, 520))
+            if overdose_ar:
+                y_out["oa"] = overdose_ar
+            payload["y"] = y_out
             stats["labels"] += 1
             for brand in label.get("brands", [])[:8]:
                 name = clean_brand(brand)
@@ -340,9 +387,18 @@ def main() -> None:
             (OTHER / f"{did}.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     (OUT / "diseases.json").write_text(
-        json.dumps(sorted(({"n": k, "c": v["c"]} for k, v in diseases.items()), key=lambda x: x["n"]),
+        json.dumps(sorted(({"n": k, "a": v.get("a", ""), "c": v["c"]} for k, v in diseases.items()), key=lambda x: x["n"]),
                    ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "foods.json").write_text(json.dumps(sorted(foods), ensure_ascii=False), encoding="utf-8")
+    class_ar = {
+        c: ar
+        for c, ar in (
+            (norm_space(d.get("c", "")), TRANSLATIONS.get("drugClasses", {}).get(norm_space(d.get("c", "")), ""))
+            for d in drugs if d.get("c")
+        )
+        if ar
+    }
+    (OUT / "classes_ar.json").write_text(json.dumps(class_ar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "brands.json").write_text(json.dumps(brand_rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "lnf.json").write_text(json.dumps({"matched": lnf_items, "unmatched": lnf_unmatched},
                                              ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -368,7 +424,7 @@ def main() -> None:
         "foodCount": len(foods),
         "diseaseCount": len(diseases),
     })
-    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(dict(stats), ensure_ascii=False))
     print("brands", len(brand_rows), "foods", len(foods), "diseases", len(diseases), "lnf unmatched", len(lnf_unmatched))
 

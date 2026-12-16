@@ -14,6 +14,10 @@
   };
 
   const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+  const drugPlain = (d) => (d && d.ar ? `${d.ar} (${d.n})` : (d ? d.n : ""));
 
   const LEVEL_NAME = { 3: "شديد", 2: "متوسط", 1: "خفيف", 0: "غير محدد" };
   const LEVEL_CLASS = { 3: "major", 2: "moderate", 1: "minor", 0: "unknown" };
@@ -29,7 +33,7 @@
   }
 
   async function boot() {
-    const rows = await PharmaWise.loadIndex();
+    const [rows] = await Promise.all([PharmaWise.loadIndex(), PharmaWise.loadClasses()]);
     state.drugs = rows;
     rows.forEach((d, i) => {
       state.byId.set(d.i, d);
@@ -105,7 +109,8 @@
     $("#drug-ar").textContent = drug.ar || "";
     $("#drug-ar").hidden = !drug.ar;
     $("#drug-atc").textContent = drug.a || "غير مصنف";
-    $("#drug-class").textContent = drug.c || "—";
+    $("#drug-class").textContent = PharmaWise.classAr(drug.c) || drug.c || "غير محدد";
+    $("#drug-class").title = drug.c || "";
     $("#drug-count").textContent = PharmaWise.num(drug.k[0] + drug.k[1] + drug.k[2] + drug.k[3]);
     const pairLink = $("#drug-pair-link");
     if (pairLink) pairLink.href = `${PharmaWise.ROOT}interactions/?tab=pair&a=${encodeURIComponent(drug.n)}`;
@@ -277,7 +282,7 @@
       if (!hit) {
         box.innerHTML = `
           <div class="pair-head"><span class="sev sev-unknown">لا يوجد سجل</span></div>
-          <h3>لا يوجد تداخل مسجل بين ${a.n} و${b.n} في هذه القاعدة.</h3>
+          <h3>لا يوجد تداخل مسجل بين ${esc(drugPlain(a))} و${esc(drugPlain(b))} في هذه القاعدة.</h3>
           <p class="mb0">غياب التداخل من القاعدة لا يعني الأمان. راجع نشرة الدواء المعتمدة واسأل الصيدلي عن حالة المريض.</p>`;
         return;
       }

@@ -3,6 +3,18 @@
   const state = { drugs: [], conditions: [], diseases: [], pairCache: new Map(), otherCache: new Map(), results: null };
   const $ = (s) => document.querySelector(s);
   const MAX = 12;
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+  const drugName = (d) => d && d.ar
+    ? `${esc(d.ar)} <span class="ltr muted small">${esc(d.n)}</span>`
+    : `<span class="ltr" dir="ltr">${esc(d && d.n)}</span>`;
+  const drugNamePlain = (d) => (d && d.ar ? `${d.ar} (${d.n})` : (d ? d.n : ""));
+  const enText = (text, n) => {
+    const t = String(text || "");
+    const slice = t.length > n ? `${t.slice(0, n)}…` : t;
+    return `<span class="en-tag">نص إنجليزي</span> <span class="ltr" lang="en" dir="ltr">${esc(slice)}</span>`;
+  };
 
   function drugPill(d) {
     const el = document.createElement("span");
@@ -36,11 +48,35 @@
     renderPills();
   }
 
+  function diseaseLabel(d) {
+    if (!d) return "";
+    if (!d.a) return d.n;
+    const shared = state.diseases.some((x) => x !== d && x.a === d.a);
+    return shared ? `${d.a} (${d.n})` : d.a;
+  }
+
+  function findDisease(text) {
+    const q = String(text || "").trim().toLowerCase();
+    if (!q) return null;
+    return state.diseases.find((d) =>
+      d.n.toLowerCase() === q ||
+      (d.a && d.a.toLowerCase() === q) ||
+      diseaseLabel(d).toLowerCase() === q
+    ) || null;
+  }
+
+  function diseaseAr(name) {
+    const d = state.diseases.find((x) => x.n === name);
+    return (d && d.a) || "";
+  }
+
   function condChip(name) {
     const el = document.createElement("span");
     el.className = "drug-pill cond-chip";
     el.innerHTML = `<span></span><button type="button" aria-label="إزالة">×</button>`;
-    el.querySelector("span").textContent = name;
+    const ar = diseaseAr(name);
+    el.querySelector("span").textContent = ar || name;
+    if (ar) el.title = name;
     el.querySelector("button").addEventListener("click", () => {
       state.conditions = state.conditions.filter((x) => x !== name);
       el.remove();
@@ -49,7 +85,7 @@
   }
 
   function addCondition(name) {
-    const match = state.diseases.find((d) => d.n.toLowerCase() === name.toLowerCase());
+    const match = findDisease(name);
     if (!match || state.conditions.includes(match.n)) return;
     state.conditions.push(match.n);
     $("#cond-chosen").append(condChip(match.n));
@@ -63,7 +99,8 @@
       const list = $("#cond-list");
       state.diseases.forEach((d) => {
         const opt = document.createElement("option");
-        opt.value = d.n;
+        opt.value = diseaseLabel(d);
+        opt.label = d.a ? `${d.a} (${d.n})` : d.n;
         list.append(opt);
       });
     } catch (err) { /* the picker simply stays empty */ }
@@ -125,7 +162,12 @@
     state.conditions.forEach((name) => {
       state.drugs.forEach((d, i) => {
         (others[i] && others[i].d ? others[i].d : []).forEach((row) => {
-          if (row[1] === name) diseaseHits.push({ drug: d, level: row[0], text: row[2], disease: name });
+          if (row[1] === name) {
+            diseaseHits.push({
+              drug: d, level: row[0], text: row[2], disease: name,
+              diseaseAr: row[5] || "", textAr: row[6] || ""
+            });
+          }
         });
       });
     });
@@ -133,7 +175,10 @@
     const foodHits = [];
     state.drugs.forEach((d, i) => {
       (others[i] && others[i].f ? others[i].f : []).forEach((row) => {
-        foodHits.push({ drug: d, level: row[0], food: row[1], text: row[2], action: row[3] });
+        foodHits.push({
+          drug: d, level: row[0], food: row[1], text: row[2], action: row[3],
+          foodAr: row[6] || "", textAr: row[7] || "", actionAr: row[8] || ""
+        });
       });
     });
     foodHits.sort((x, y) => y.level - x.level);
@@ -143,6 +188,7 @@
   }
 
   function summaryCard(value, label) {
+    if (!value) return "";
     return `<div class="count-card"><b class="tnum">${PharmaWise.num(value)}</b><span>${label}</span></div>`;
   }
 
@@ -175,10 +221,9 @@
             <tbody>
               ${pairs.map((p) => `
                 <tr>
-                  <td><span class="ltr">${p.a.n}</span> + <span class="ltr">${p.b.n}</span>
-                    ${p.a.ar || p.b.ar ? `<span class="muted small"> · ${[p.a.ar, p.b.ar].filter(Boolean).join(" · ")}</span>` : ""}</td>
+                  <td>${drugName(p.a)} + ${drugName(p.b)}</td>
                   <td>${PharmaWise.sevChip(p.level)}</td>
-                  <td>${PharmaWise.mechanisms(p.mech).map((m) => `<span class="chip" style="cursor:default;font-size:.74rem;padding:.12rem .5rem">${m.ar}</span>`).join(" ") || '<span class="muted small">—</span>'}</td>
+                  <td>${PharmaWise.mechanisms(p.mech).map((m) => `<span class="chip" style="cursor:default;font-size:.74rem;padding:.12rem .5rem">${m.ar}</span>`).join(" ") || '<span class="muted small">غير محدد</span>'}</td>
                   <td><a class="small" href="https://ddinter2.scbdd.com/server/interact/${p.hit[3]}/" target="_blank" rel="noopener">المصدر</a></td>
                 </tr>`).join("")}
             </tbody>
@@ -188,10 +233,15 @@
 
       <section class="rec-section">
         <h3>أدوية من الصنف نفسه <span class="count">${PharmaWise.arCount(duplications.length, ["صنف واحد", "صنفان", "أصناف", "صنفًا"])}</span></h3>
-        ${duplications.length ? duplications.map(([cls, list]) => `
-          <p class="mt1 mb0"><strong>${cls}</strong>: ${list.map((d) => `<span class="ltr">${d.n}</span>`).join("، ")}</p>
-          <p class="small muted mb0">هذه الأدوية من العائلة نفسها. راجع مع الصيدلي إن كان أحدها يغني عن الآخر أو كان مكررًا.</p>
-        `).join("") : `<p class="rec-empty">لا توجد أدوية من الصنف نفسه في القائمة.</p>`}
+        ${duplications.length ? duplications.map(([cls, list]) => {
+          const clsAr = PharmaWise.classAr(cls);
+          const clsHtml = clsAr
+            ? `${esc(clsAr)}${cls ? ` <span class="ltr muted small">${esc(cls)}</span>` : ""}`
+            : esc(cls);
+          return `
+          <p class="mt1 mb0"><strong>${clsHtml}</strong>: ${list.map((d) => drugName(d)).join("، ")}</p>
+          <p class="small muted mb0">هذه الأدوية من العائلة نفسها. راجع مع الصيدلي إن كان أحدها يغني عن الآخر أو كان مكررًا.</p>`;
+        }).join("") : `<p class="rec-empty">لا توجد أدوية من الصنف نفسه في القائمة.</p>`}
       </section>
 
       ${majorPairs.length ? `
@@ -202,9 +252,9 @@
           const ib = state.drugs.findIndex((d) => d.i === p.b.i);
           const ea = others[ia] && others[ia].y;
           const eb = others[ib] && others[ib].y;
-          return PharmaWise.emergencyGroup(`${p.a.n} + ${p.b.n}`, [
-            { name: p.a.n, y: ea },
-            { name: p.b.n, y: eb }
+          return PharmaWise.emergencyGroup(`${drugNamePlain(p.a)} + ${drugNamePlain(p.b)}`, [
+            { name: drugNamePlain(p.a), y: ea },
+            { name: drugNamePlain(p.b), y: eb }
           ]);
         }).join('<div style="height:.7rem"></div>')}
       </section>` : ""}
@@ -213,14 +263,20 @@
         <h3>مع الحالات المرضية <span class="count">${PharmaWise.arCount(diseaseHits.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
         ${state.conditions.length ? (diseaseHits.length ? `
           <ul class="data-list">
-            ${diseaseHits.map((h) => `
+            ${diseaseHits.map((h) => {
+              const name = h.diseaseAr
+                ? `${esc(h.diseaseAr)}${h.disease ? ` <span class="ltr muted small">${esc(h.disease)}</span>` : ""}`
+                : esc(h.disease || "");
+              const text = h.textAr ? esc(h.textAr) : enText(h.text, 300);
+              return `
               <li>
                 <div class="dl-main">
-                  <div class="dl-name"><span class="ltr">${h.drug.n}</span> · ${h.disease || ""}</div>
-                  <p class="dl-text">${(h.text || "").slice(0, 300)}${(h.text || "").length > 300 ? "…" : ""}</p>
+                  <div class="dl-name">${drugName(h.drug)} · ${name}</div>
+                  <p class="dl-text">${text}</p>
                 </div>
                 <div class="dl-meta">${PharmaWise.sevChip(h.level)}</div>
-              </li>`).join("")}
+              </li>`;
+            }).join("")}
           </ul>` : `<p class="rec-empty">لا توجد تداخلات مسجلة مع الحالات المختارة.</p>`) :
           `<p class="rec-empty">لم تختر حالات مرضية. أضف حالة من الحقل أعلاه.</p>`}
       </section>
@@ -229,15 +285,24 @@
         <h3>مع الطعام والشراب <span class="count">${PharmaWise.arCount(foodHits.length, ["سجل واحد", "سجلان", "سجلات", "سجلًا"])}</span></h3>
         ${foodHits.length ? `
           <ul class="data-list">
-            ${foodHits.slice(0, 30).map((h) => `
+            ${foodHits.slice(0, 30).map((h) => {
+              const name = h.foodAr
+                ? `${esc(h.foodAr)}${h.food ? ` <span class="ltr muted small">${esc(h.food)}</span>` : ""}`
+                : esc(h.food || "");
+              const text = h.textAr ? esc(h.textAr) : enText(h.text, 240);
+              const action = h.actionAr
+                ? esc(h.actionAr)
+                : (h.action ? enText(h.action, 220) : "");
+              return `
               <li>
                 <div class="dl-main">
-                  <div class="dl-name">${h.food} · <span class="ltr">${h.drug.n}</span></div>
-                  <p class="dl-text">${(h.text || "").slice(0, 240)}${(h.text || "").length > 240 ? "…" : ""}</p>
-                  ${h.action ? `<p class="dl-text"><strong>الإجراء:</strong> ${(h.action || "").slice(0, 220)}${(h.action || "").length > 220 ? "…" : ""}</p>` : ""}
+                  <div class="dl-name">${name} · ${drugName(h.drug)}</div>
+                  <p class="dl-text">${text}</p>
+                  ${action ? `<p class="dl-text"><strong>الإجراء:</strong> ${action}</p>` : ""}
                 </div>
                 <div class="dl-meta">${PharmaWise.sevChip(h.level)}</div>
-              </li>`).join("")}
+              </li>`;
+            }).join("")}
           </ul>` : `<p class="rec-empty">لا توجد تداخلات مسجلة مع الطعام لهذه الأدوية.</p>`}
       </section>
 
@@ -245,41 +310,56 @@
         <button class="btn btn-primary" id="print-check" type="button">طباعة النتيجة</button>
         <a class="btn btn-ghost btn-sm" id="report-check" href="#" target="_blank" rel="noopener">أبلغ عن خطأ</a>
       </div>
-      <p class="small muted">الفحص يغطي ما سجله DDInter 2.0 حتى <span data-cutoff>2023-05</span>. غياب السجل لا يعني الأمان.</p>
+      <p class="small muted">العربية ترجمة آلية لمقتطفات المصدر الإنجليزي عند توفرها، وإلا فالنص الإنجليزي. الفحص يغطي ما سجله DDInter 2.0 حتى <span data-cutoff>2023-05</span>. غياب السجل لا يعني الأمان.</p>
     `;
 
     $("#print-check").addEventListener("click", printResults);
     $("#report-check").href = PharmaWise.reportUrl("خطأ في الفاحص", {
-      "الأدوية": state.drugs.map((d) => d.n).join("، "),
-      "الحالات": state.conditions.join("، ") || "لا شيء"
+      "الأدوية": state.drugs.map(drugNamePlain).join("، "),
+      "الحالات": state.conditions.map((c) => diseaseAr(c) || c).join("، ") || "لا شيء"
     });
   }
 
   function printResults() {
     const { pairs, duplications, diseaseHits, foodHits } = state.results;
+    const plain = (d) => esc(drugNamePlain(d));
+    const en = (text, n) => `${esc(String(text || "").slice(0, n))} (نص إنجليزي)`;
     PharmaWise.printSheet(`
       <div class="ps-head">
         <p class="ps-brand">PHARMAWISE · azzubair.ly/pharmawise · الفاحص</p>
         <h1>ملخص فحص ${PharmaWise.num(state.drugs.length)} أدوية</h1>
-        <p class="ps-meta">${state.drugs.map((d) => d.n).join(" · ")}</p>
+        <p class="ps-meta">${state.drugs.map(plain).join(" · ")}</p>
       </div>
       <h2>التداخلات بين الأدوية</h2>
       <table>
         <thead><tr><th>الدواءان</th><th>درجة الخطر</th><th>طريقة التداخل</th></tr></thead>
         <tbody>
-          ${pairs.map((p) => `<tr><td>${p.a.n} + ${p.b.n}</td><td>${PharmaWise.severity(p.level).glyph} ${PharmaWise.severity(p.level).ar}</td><td>${PharmaWise.mechanisms(p.mech).map((m) => m.ar).join("، ") || "—"}</td></tr>`).join("")}
+          ${pairs.map((p) => `<tr><td>${plain(p.a)} + ${plain(p.b)}</td><td>${PharmaWise.severity(p.level).glyph} ${PharmaWise.severity(p.level).ar}</td><td>${PharmaWise.mechanisms(p.mech).map((m) => m.ar).join("، ") || "غير محدد"}</td></tr>`).join("")}
         </tbody>
       </table>
-      ${duplications.length ? `<h2>أدوية من الصنف نفسه</h2>${duplications.map(([cls, list]) => `<p><strong>${cls}:</strong> ${list.map((d) => d.n).join("، ")}</p>`).join("")}` : ""}
-      ${diseaseHits.length ? `<h2>مع الحالات المرضية</h2>${diseaseHits.map((h) => `<p><strong>${h.drug.n}:</strong> ${h.disease || ""} — ${String(h.text || "").slice(0, 300)}</p>`).join("")}` : ""}
-      ${foodHits.length ? `<h2>مع الطعام والشراب</h2>${foodHits.slice(0, 20).map((h) => `<p><strong>${h.drug.n} · ${h.food}:</strong> ${String(h.text || "").slice(0, 240)}</p>`).join("")}` : ""}
-      <p class="ps-meta">بيانات DDInter 2.0 (CC BY-NC-SA 4.0) بتغطية حتى ${(window.PW_META && window.PW_META.cutoff) || "2023-05"}. هذه الورقة أداة مساعدة وليست بديلًا عن النشرة المعتمدة.</p>
+      ${duplications.length ? `<h2>أدوية من الصنف نفسه</h2>${duplications.map(([cls, list]) => {
+        const ar = PharmaWise.classAr(cls);
+        const label = ar ? (cls ? `${ar} (${cls})` : ar) : cls;
+        return `<p><strong>${esc(label)}:</strong> ${list.map(plain).join("، ")}</p>`;
+      }).join("")}` : ""}
+      ${diseaseHits.length ? `<h2>مع الحالات المرضية</h2>${diseaseHits.map((h) => {
+        const name = h.diseaseAr ? `${h.diseaseAr}${h.disease && h.diseaseAr !== h.disease ? ` (${h.disease})` : ""}` : (h.disease || "");
+        const text = h.textAr ? esc(h.textAr) : en(h.text, 300);
+        return `<p><strong>${plain(h.drug)} · ${esc(name)}:</strong> ${text}</p>`;
+      }).join("")}` : ""}
+      ${foodHits.length ? `<h2>مع الطعام والشراب</h2>${foodHits.slice(0, 20).map((h) => {
+        const name = h.foodAr ? `${h.foodAr}${h.food && h.foodAr !== h.food ? ` (${h.food})` : ""}` : (h.food || "");
+        const text = h.textAr ? esc(h.textAr) : en(h.text, 240);
+        const action = h.actionAr ? esc(h.actionAr) : (h.action ? en(h.action, 220) : "");
+        return `<p><strong>${plain(h.drug)} · ${esc(name)}:</strong> ${text}${action ? ` <strong>ماذا تفعل:</strong> ${action}` : ""}</p>`;
+      }).join("")}` : ""}
+      <p class="ps-meta">العربية ترجمة آلية لمقتطفات المصدر الإنجليزي عند توفرها، وإلا فالنص الإنجليزي، وهو المرجع. بيانات DDInter 2.0 (CC BY-NC-SA 4.0) بتغطية حتى ${(window.PW_META && window.PW_META.cutoff) || "2023-05"}. هذه الورقة أداة مساعدة وليست بديلًا عن النشرة المعتمدة.</p>
       ${PharmaWise.printFooter()}
     `);
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
-    await PharmaWise.loadIndex();
+    await Promise.all([PharmaWise.loadIndex(), PharmaWise.loadClasses()]);
     PharmaWise.mountSearch($("#drug-add"), $("#drug-add-results"), (d) => addDrug(d));
     $("#run-check").addEventListener("click", run);
     $("#clear-check").addEventListener("click", () => {
