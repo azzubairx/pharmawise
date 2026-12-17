@@ -9,7 +9,7 @@
  * cache, and a version bump of VERSION below already replaces every entry.
  */
 
-const VERSION = "2026-12-16.3";
+const VERSION = "2026-12-17.1";
 const SHELL_CACHE = `pw-shell-${VERSION}`;
 const DATA_CACHE = `pw-data-${VERSION}`;
 const RUNTIME_CACHE = `pw-runtime-${VERSION}`;
@@ -19,6 +19,7 @@ const BASE = new URL(self.registration.scope).pathname;
 const SHELL = [
   "",
   "interactions/",
+  "otc/",
   "checker/",
   "atc/",
   "tools/",
@@ -33,6 +34,7 @@ const SHELL = [
   "assets/app.js",
   "assets/record.js",
   "assets/interactions.js",
+  "assets/otc.js",
   "assets/checker.js",
   "assets/atc.js",
   "assets/tools.js",
