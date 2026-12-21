@@ -9,7 +9,7 @@
  * cache, and a version bump of VERSION below already replaces every entry.
  */
 
-const VERSION = "2026-12-21.1";
+const VERSION = "2026-12-21.2";
 const SHELL_CACHE = `pw-shell-${VERSION}`;
 const DATA_CACHE = `pw-data-${VERSION}`;
 const RUNTIME_CACHE = `pw-runtime-${VERSION}`;
@@ -44,6 +44,7 @@ const SHELL = [
   "data/drugs.json",
   "data/meta.json",
   "data/brands.json",
+  "data/eml.json",
   "data/diseases.json",
   "data/classes_ar.json",
   "data/atc.json",

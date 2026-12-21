@@ -197,6 +197,10 @@
     const count = (level) => pairs.filter((p) => p.level === level).length;
     const box = $("#check-results");
     const majorPairs = pairs.filter((p) => p.level === 3);
+    const noLnf = state.drugs.filter((d, i) => {
+      const o = others[i];
+      return o && !(o.x && o.x.b && o.x.b.length);
+    });
 
     box.innerHTML = `
       <h2 class="mt0">النتيجة</h2>
@@ -211,6 +215,7 @@
         ${summaryCard(diseaseHits.length, "مع الحالات")}
         ${summaryCard(foodHits.length, "مع الطعام")}
       </div>
+      ${noLnf.length ? `<p class="coverage-note"><strong>أدوية بلا اسم تجاري ليبي ظاهر في البيانات الحالية:</strong> ${noLnf.map((d) => drugName(d)).join("، ")}. تغطية الأسماء الليبية تقتصر حاليًا على الأدوية من A إلى E (285 دواءً و455 اسمًا) بسبب حاجز آلي في الدليل الوطني؛ غياب الاسم لا يعني أن الدواء غير متوفر في السوق الليبي. <a href="../sources/#lnf">حدود التغطية</a>.</p>` : ""}
 
       <section class="rec-section">
         <h3>التداخلات بين الأدوية <span class="count">${PharmaWise.arCount(pairs.length, ["زوج واحد", "زوجان", "أزواج", "زوجًا"])}</span></h3>
@@ -228,7 +233,7 @@
                 </tr>`).join("")}
             </tbody>
           </table>
-        </div>` : `<p class="rec-empty">لا يوجد تداخل مسجل بين الأدوية المختارة. غياب السجل لا يعني الأمان.</p>`}
+        </div>` : `<p class="rec-empty">لا يوجد تداخل مسجل بين الأدوية المختارة في DDInter 2.0 حتى مايو 2023. غياب السجل لا يعني الأمان، ولا يعني أن التداخل غير موجود خارج نطاق هذا المصدر.</p>`}
       </section>
 
       <section class="rec-section">

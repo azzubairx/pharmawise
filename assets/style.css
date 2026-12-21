@@ -1891,3 +1891,51 @@ details.advanced .chip-row { margin-top: .5rem; }
   .otc-stats .stat { padding: .8rem .65rem; }
   .otc-stats .stat b { font-size: 1.2rem; }
 }
+
+/* ---------- Credibility disclosures ---------- */
+
+.home-dates {
+  display: grid;
+  gap: .28rem;
+  margin: .85rem 0 0;
+  font-size: .88rem;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.home-dates p { margin: 0; }
+.home-dates strong { color: var(--ink); font-weight: 600; }
+
+.stale-alert {
+  margin-top: 1.15rem;
+  padding: .95rem 1.15rem;
+  border: 1px solid #e3b7b7;
+  border-inline-start: 4px solid var(--major);
+  border-radius: 8px;
+  background: var(--major-wash);
+  color: #6b2732;
+  font-size: .9rem;
+  line-height: 1.75;
+}
+.stale-alert > strong { display: block; color: var(--major); margin-bottom: .15rem; }
+.stale-alert p { margin: .25rem 0 0; }
+.stale-alert a { color: inherit; font-weight: 600; }
+
+.coverage-note {
+  margin: .9rem 0 0;
+  padding: .75rem .95rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--brass);
+  border-radius: 8px;
+  background: var(--paper-2);
+  font-size: .85rem;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.coverage-note strong { color: var(--ink); }
+.coverage-note p { margin: 0; }
+.coverage-note p + p { margin-top: .3rem; }
+.coverage-note a { color: var(--brass-2); }
+
+.label-en-block { margin-top: 1rem; }
+.label-en-block h4 { margin: 0 0 .25rem; font-size: .92rem; }
+.label-en-block .dl-text { white-space: pre-wrap; }

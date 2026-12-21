@@ -10,8 +10,19 @@
     shown: 120,
     pairA: null,
     pairB: null,
-    extras: null
+    extras: null,
+    eml: null
   };
+
+  let emlPromise = null;
+  function loadEml() {
+    if (!emlPromise) {
+      emlPromise = fetch(`${PharmaWise.DATA}eml.json`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+    }
+    return emlPromise;
+  }
 
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? "" : s)
@@ -33,8 +44,9 @@
   }
 
   async function boot() {
-    const [rows] = await Promise.all([PharmaWise.loadIndex(), PharmaWise.loadClasses()]);
+    const [rows, , emlDoc] = await Promise.all([PharmaWise.loadIndex(), PharmaWise.loadClasses(), loadEml()]);
     state.drugs = rows;
+    state.eml = (emlDoc && emlDoc.entries) || null;
     rows.forEach((d, i) => {
       state.byId.set(d.i, d);
       if (i === 0) window.PW_BY_ID = state.byId;
@@ -90,7 +102,13 @@
 
   function renderEmpty() {
     $("#drug-view").hidden = true;
-    $("#drug-placeholder").hidden = false;
+    const ph = $("#drug-placeholder");
+    ph.hidden = false;
+    const raw = (new URLSearchParams(location.search).get("drug") || "").trim();
+    if (raw) {
+      ph.innerHTML = `<strong>لا يظهر دواء باسم «${esc(raw)}» في فهرس الأدوية.</strong>
+        <p>هذا يعني أن الاسم غير مفهرس في PharmaWise، وليس أن الدواء بلا تداخلات أو غير موجود في السوق. قد يكون الدواء خارج نطاق DDInter 2.0، أو مكتوبًا باسم آخر. جرّب الاسم الدولي بالإنجليزية أو جزءًا منه. <a href="../sources/#limits">حدود التغطية</a>.</p>`;
+    }
   }
 
   async function showDrug(drug) {
@@ -130,6 +148,8 @@
 
     const extrasBox = $("#drug-extras");
     if (extrasBox) { extrasBox.innerHTML = ""; extrasBox.hidden = true; }
+    const coverageBox = $("#drug-coverage");
+    if (coverageBox) { coverageBox.innerHTML = ""; coverageBox.hidden = true; }
     const reportFields = { "الدواء": drug.n, "المعرّف": drug.i };
     const report = $("#drug-report");
     if (report) {
@@ -155,8 +175,14 @@
       state.extras = extras;
       if (printBtn) printBtn.disabled = false;
       drawRows();
+      const hasLnfBrands = !!(extras && extras.x && extras.x.b && extras.x.b.length);
+      if (coverageBox && extras && !hasLnfBrands) {
+        coverageBox.hidden = false;
+        coverageBox.innerHTML = `<p><strong>لا يظهر لهذا الدواء اسم تجاري ليبي في البيانات الحالية.</strong> الأسماء التجارية الليبية مستخرجة من الدليل الوطني حتى الحرف E فقط (285 دواءً و455 اسمًا)، بسبب حاجز آلي في الدليل. غياب الاسم هنا لا يعني أن الدواء غير متوفر في السوق الليبي؛ الاسم الدولي هو المرجع، وقد تظهر أسماء تجارية أميركية من ملصقات FDA. <a href="${PharmaWise.ROOT}sources/#lnf">حدود التغطية</a>.</p>`;
+      }
       if (extrasBox) {
-        const html = PharmaWise.renderDrugExtras(drug, extras);
+        const emlEntries = (state.eml && state.eml[drug.i]) || [];
+        const html = PharmaWise.renderDrugExtras(drug, extras, emlEntries);
         extrasBox.innerHTML = html;
         extrasBox.hidden = !html;
       }
@@ -218,7 +244,9 @@
     if (!body) return;
     const list = filtered();
     const slice = list.slice(0, state.shown);
-    if (!slice.length) {
+    if (!state.rows.length) {
+      body.innerHTML = `<tr><td colspan="4" class="muted">لا يوجد تداخل مسجل لهذا الدواء في DDInter 2.0 ضمن التغطية الحالية (حتى مايو 2023). غياب السجل لا يعني الأمان، ولا يعني أن الدواء بلا تداخلات خارج نطاق هذا المصدر.</td></tr>`;
+    } else if (!slice.length) {
       body.innerHTML = `<tr><td colspan="4" class="muted">لا توجد نتائج مطابقة للمرشحات الحالية.</td></tr>`;
     } else {
       body.innerHTML = slice.map((row) => {

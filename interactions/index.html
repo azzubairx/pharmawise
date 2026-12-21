@@ -10,15 +10,26 @@
 <meta name="copyright" content="© 2026 Azzubair Ibrahim. Editorial text licensed CC BY-NC-SA 4.0.">
 <link rel="author" href="https://azzubair.ly">
 <link rel="canonical" href="https://azzubair.ly/pharmawise/interactions/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PharmaWise">
+<meta property="og:title" content="قاعدة التداخلات الدوائية — PharmaWise">
+<meta property="og:description" content="ابحث باسم دواء لترى تداخلاته مع الأدوية الأخرى والطعام والأمراض، أو أدخل دواءين لتقارنهما. بيانات DDInter 2.0.">
+<meta property="og:locale" content="ar_LY">
+<meta property="og:url" content="https://azzubair.ly/pharmawise/interactions/">
+<meta property="og:image" content="https://azzubair.ly/pharmawise/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="قاعدة التداخلات الدوائية — PharmaWise">
+<meta name="twitter:description" content="ابحث باسم دواء لترى تداخلاته مع الأدوية الأخرى والطعام والأمراض، أو أدخل دواءين لتقارنهما. بيانات DDInter 2.0.">
+<meta name="twitter:image" content="https://azzubair.ly/pharmawise/og-image.png">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icon-192.png">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts.css?v=20261221a">
-<link rel="stylesheet" href="../assets/style.css?v=20261221a">
+<link rel="stylesheet" href="../assets/fonts.css?v=20261221b">
+<link rel="stylesheet" href="../assets/style.css?v=20261221b">
 <script>window.PW_ROOT = "../";</script>
-<script src="../assets/app.js?v=20261221a" defer></script>
-<script src="../assets/record.js?v=20261221a" defer></script>
-<script src="../assets/interactions.js?v=20261221a" defer></script>
+<script src="../assets/app.js?v=20261221b" defer></script>
+<script src="../assets/record.js?v=20261221b" defer></script>
+<script src="../assets/interactions.js?v=20261221b" defer></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-N8294W9LHR"></script>
 <script>
@@ -113,6 +124,8 @@
           </div>
         </header>
 
+        <div id="drug-coverage" class="coverage-note" hidden></div>
+
         <div class="filter-bar">
           <div class="filter-group">
             <span class="filter-label">درجة الخطر</span>
@@ -202,7 +215,7 @@
       <h3>هل تشمل القاعدة التداخلات مع الغذاء والمرض؟</h3>
       <p>نعم. تعرض صفحة كل دواء تداخلاته مع الطعام والأمراض، وكذلك الأدوية التي تنتمي إلى الصنف نفسه، كما وردت في DDInter 2.0، مع نص التداخل وما يجب فعله وعدد مراجعه. وتستخدم الأنواع الثلاثة نفسها في <a href="../checker/">الفاحص</a>. أما الأعشاب والمكملات فليست ضمن هذا المصدر بعد، وبعضها موثق في نشرات الأدوية الرسمية. لا تفترض أن نباتًا «طبيعيًا» بلا تداخل.</p>
       <h3>كيف أبحث باسم تجاري؟</h3>
-      <p>اكتب الاسم التجاري كما يظهر على العلبة، مثل Triumeq أو Augmentin. يطابق الموقع الاسم التجاري بالأسماء المسجلة في الدليل الوطني الليبي وملصقات FDA، ثم يعرض الاسم الدولي للدواء. والأسماء الليبية تغطي حاليًا الأدوية من A إلى D فقط، لأن الدليل شغّل حاجزًا آليًا أثناء الاستخراج، وهو حد معلن في <a href="../sources/#layers-brand">صفحة المصادر</a>. والدواء الذي لا يظهر باسمه التجاري يُبحث عنه باسمه الدولي أو بجزء منه.</p>
+      <p>اكتب الاسم التجاري كما يظهر على العلبة، مثل Triumeq أو Augmentin. يطابق الموقع الاسم التجاري بالأسماء المسجلة في الدليل الوطني الليبي وملصقات FDA، ثم يعرض الاسم الدولي للدواء. والأسماء الليبية تغطي حاليًا الأدوية من A إلى E فقط (285 دواءً و455 اسمًا)، لأن الدليل شغّل حاجزًا آليًا أثناء الاستخراج، وهو حد معلن في <a href="../sources/#layers-brand">صفحة المصادر</a>. والدواء الذي لا يظهر باسمه التجاري الليبي تُعرض له ملاحظة صريحة في صفحته، ويُبحث عنه باسمه الدولي أو بجزء منه. غياب الاسم التجاري الليبي لا يعني أن الدواء غير موجود في السوق الليبي، وغياب التداخل عن الفهرس لا يعني أن الدواء بلا تداخلات.</p>
       <h3>ما الفرق بين «غير محدد» و«خفيف»؟</h3>
       <p>«خفيف» تصنيف شدة صادر عن المصدر. «غير محدد» يعني أن التداخل موثق لكن المصدر لم يضع له درجة شدة. التعامل معه يكون بالحذر، لا باعتباره تداخلًا مهمَلًا ولا شديدًا.</p>
     </section>

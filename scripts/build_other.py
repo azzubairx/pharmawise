@@ -209,12 +209,16 @@ def main() -> None:
 
     lnf_items: dict[str, dict] = {}
     lnf_unmatched: list[str] = []
+    lnf_parsed = 0
+    lnf_blocked = 0
     for path in sorted((RAW / "lnf").glob("*.html")):
         page = path.read_text(encoding="utf-8", errors="replace")
         # The formulary started serving a browser check mid-crawl; those pages
         # carry the site header instead of a monograph and must be skipped.
         if 'id="site"' in page[:4000] or "browser-check" in page[:800]:
+            lnf_blocked += 1
             continue
+        lnf_parsed += 1
         title = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
         name = re.sub(r"<[^>]+>", " ", title.group(1)).strip() if title else path.stem
         name = re.sub(r"\s+", " ", name)
@@ -262,6 +266,7 @@ def main() -> None:
         data = load_json(path, {})
         if data.get("pregnancy") or data.get("lactation") or data.get("overdosage"):
             labels[path.stem] = data
+    label_sections = load_json(RAW / "label_sections.json", {})
 
     def clean_brand(name: str) -> str:
         name = html.unescape(name or "")
@@ -373,6 +378,12 @@ def main() -> None:
             overdose_ar = tr("yOverdose", cut_source(overdose, 520))
             if overdose_ar:
                 y_out["oa"] = overdose_ar
+            extra = label_sections.get(label.get("set_id", ""), {})
+            extra_keys = [k for k in ("bw", "iu", "da", "ct", "wc", "di") if extra.get(k)]
+            if extra_keys:
+                for key in extra_keys:
+                    y_out[key] = extra[key]
+                stats["label_sections"] += 1
             payload["y"] = y_out
             stats["labels"] += 1
             for brand in label.get("brands", [])[:8]:
@@ -408,8 +419,13 @@ def main() -> None:
     meta = load_json(meta_path, {})
     meta.update({
         "edition": "2026-12-15",
+        "siteUpdated": "2026-12-21",
         "cutoff": "2023-05",
         "snapshot": "2026-12-15",
+        "lnfParsed": lnf_parsed,
+        "lnfBlocked": lnf_blocked,
+        "lnfUnmatched": len(lnf_unmatched),
+        "labelSectionCovered": stats["label_sections"],
         "dfiCount": stats["dfi"],
         "dfiDrugs": stats["dfi_drugs"],
         "ddsiCount": stats["ddsi"],

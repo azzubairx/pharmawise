@@ -219,8 +219,59 @@
       </section>`;
   }
 
+  // ---- Label sections and WHO EML --------------------------------------
+  const LABEL_SECTIONS = [
+    ["bw", "تحذير الصندوق الأسود"],
+    ["iu", "الاستطبابات والاستخدام"],
+    ["ct", "موانع الاستعمال"],
+    ["wc", "التحذيرات والاحتياطات"],
+    ["di", "التداخلات الدوائية في النشرة"],
+    ["da", "الجرعة وطريقة الإعطاء"]
+  ];
+
+  function labelSectionsBlock(y) {
+    if (!y) return "";
+    const present = LABEL_SECTIONS.filter(([key]) => y[key]);
+    if (!present.length) return "";
+    return `
+      <section class="rec-section" id="rec-label">
+        <h3>ملصق الدواء الوصفي <span class="preg-tag">openFDA · DailyMed</span></h3>
+        <p class="lede-sm">مقتطفات إنجليزية من ملصق الدواء الوصفي المحفوظ في openFDA والمنشور على DailyMed. النشرة المعتمدة في بلدك هي المرجع، وهذه المقتطفات لا تغني عن قراءة النشرة الكاملة ولا تُعد توصية علاجية.${y.d ? ` نسخة الملصق: ${esc(y.d)}.` : ""}</p>
+        <ul class="data-list">
+          ${present.map(([key, title]) => `
+            <li>
+              <div class="dl-main">
+                <div class="dl-name">${esc(title)} <span class="en-tag">نص إنجليزي</span></div>
+                <p class="dl-text ltr" lang="en" dir="ltr">${esc(y[key])}</p>
+              </div>
+            </li>`).join("")}
+        </ul>
+        <p class="src small">${sourceTag(null, y)}</p>
+      </section>`;
+  }
+
+  function emlBlock(entries) {
+    if (!entries || !entries.length) return "";
+    return `
+      <section class="rec-section" id="rec-eml">
+        <h3>قائمة الأدوية الأساسية لمنظمة الصحة العالمية <span class="count">${PharmaWise.arCount(entries.length, ["قيد واحد", "قيدان", "قيود", "قيدًا"])} · نسخة 2025</span></h3>
+        <p class="lede-sm">مطابقة آلية بالاسم الدولي مع القائمة النموذجية (النسخة 24، 2025). الإدراج هنا يعني أن المادة مدرجة في القائمة فقط، وليس اعتمادًا سريريًا ولا درجة شدة ولا توصية باستخدامها لحالة بعينها؛ بعض القيود لا تحمل قسمًا في القائمة. المسميات والأقسام أدناه بالإنجليزية كما وردت. <a href="https://doi.org/10.2471/B09474" target="_blank" rel="noopener">المصدر</a>، رخصة CC BY-NC-SA 3.0 IGO.</p>
+        <ul class="data-list">
+          ${entries.map((e) => `
+            <li>
+              <div class="dl-main">
+                <div class="dl-name"><span class="ltr" lang="en" dir="ltr">${esc(e.n)}</span></div>
+                ${e.s
+                  ? `<p class="dl-text"><span class="en-tag">نص إنجليزي</span> <span class="ltr" lang="en" dir="ltr">${esc(e.s)}${e.sub ? ` · ${esc(e.sub)}` : ""}</span></p>`
+                  : `<p class="dl-text muted">لم يُربط هذا القيد بقسم في القائمة.</p>`}
+              </div>
+            </li>`).join("")}
+        </ul>
+      </section>`;
+  }
+
   // ---- Drug page extras ------------------------------------------------
-  function renderDrugExtras(drug, extras) {
+  function renderDrugExtras(drug, extras, emlEntries) {
     if (!extras) return "";
     const x = extras.x || null;
     const y = extras.y || null;
@@ -229,7 +280,7 @@
       brands.length ? `
         <section class="rec-section" id="rec-brands">
           <h3>الأسماء التجارية في ليبيا <span class="count">${PharmaWise.arCount(brands.length, ["اسم واحد", "اسمان", "أسماء", "اسمًا"])}</span></h3>
-          <p class="lede-sm">أسماء المنتجات المتاحة في الدليل الوطني الليبي للأدوية. الاسم الدولي هو المرجع.</p>
+          <p class="lede-sm">أسماء المنتجات المتاحة في الدليل الوطني الليبي للأدوية. الاسم الدولي هو المرجع. التغطية الحالية للأسماء الليبية تقتصر على الأدوية من A إلى E، وقد لا يتضمن جدول المنتجات كل أشكال الدواء.</p>
           <ul class="data-list">
             ${brands.map((b) => `
               <li>
@@ -242,6 +293,8 @@
           </ul>
         </section>` : "",
       pregnancyBlock(x, y),
+      labelSectionsBlock(y),
+      emlBlock(emlEntries),
       dfiList(extras.f),
       ddsiList(extras.d),
       dupList(extras.m)

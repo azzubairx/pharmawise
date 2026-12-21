@@ -218,7 +218,13 @@ const PharmaWise = (() => {
         // what usually does.
         if (lastQuery.trim().length >= 2) {
           const empty = el("p", { class: "result-empty", role: "status" });
-          empty.textContent = `لا نتيجة لـ«${lastQuery.trim()}». جرّب الاسم الدولي بالإنجليزية أو جزءًا منه.`;
+          empty.append(`لا نتيجة لـ«${lastQuery.trim()}» في فهرس الأدوية. `);
+          const strong = document.createElement("strong");
+          strong.textContent = "عدم ظهور النتيجة يعني أن الاسم غير مفهرس هنا، وليس أن الدواء بلا تداخلات.";
+          empty.append(strong);
+          empty.append(" جرّب الاسم الدولي بالإنجليزية أو جزءًا منه، أو راجع ");
+          empty.append(el("a", { href: ROOT + "sources/#limits" }, "حدود التغطية"));
+          empty.append(".");
           panel.append(empty);
           panel.hidden = false;
         } else {
@@ -344,8 +350,12 @@ const PharmaWise = (() => {
         set("lnfCovered", meta.lnfCovered);
         set("foods", meta.foodCount);
         set("diseases", meta.diseaseCount);
+        set("emlCovered", meta.emlCovered);
+        set("emlEntries", meta.emlEntries);
+        set("labelSectionCovered", meta.labelSectionCovered);
         document.querySelectorAll("[data-cutoff]").forEach((n) => (n.textContent = meta.cutoff || "—"));
         document.querySelectorAll("[data-snapshot]").forEach((n) => (n.textContent = meta.snapshot || meta.edition || "—"));
+        document.querySelectorAll("[data-site-updated]").forEach((n) => (n.textContent = meta.siteUpdated || "—"));
       }
     }).catch(() => {});
   }
