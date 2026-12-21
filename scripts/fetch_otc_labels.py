@@ -160,10 +160,28 @@ def main() -> None:
     otc = [r for r in export.get("results", []) if r.get("product_type") == "HUMAN OTC DRUG"]
     wanted, meta = select_sets(otc)
 
-    pending = [(slug, sid) for slug, sid in sorted(wanted.items()) if not (LABELS_RAW / f"{slug}.json").exists()]
+    pending = []
+    retried = 0
+    for slug, sid in sorted(wanted.items()):
+        path = LABELS_RAW / f"{slug}.json"
+        row = None
+        if path.exists():
+            try:
+                row = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                row = None
+        useful = bool(row) and any(row.get(short) for short, _, _ in FIELDS)
+        if not useful:
+            pending.append((slug, sid))
+            if path.exists():
+                retried += 1
     if limit is not None:
         pending = pending[:limit]
-    print(f"OTC groups with a label set id: {len(wanted)}; pending: {len(pending)}", flush=True)
+    print(
+        f"OTC groups with a label set id: {len(wanted)}; pending: {len(pending)}"
+        f" (retrying {retried} previously missing)",
+        flush=True,
+    )
 
     by_sid: dict[str, list[str]] = defaultdict(list)
     for slug, sid in pending:

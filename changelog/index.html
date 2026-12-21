@@ -13,10 +13,10 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icon-192.png">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts.css?v=20261217a">
-<link rel="stylesheet" href="../assets/style.css?v=20261217a">
+<link rel="stylesheet" href="../assets/fonts.css?v=20261221a">
+<link rel="stylesheet" href="../assets/style.css?v=20261221a">
 <script>window.PW_ROOT = "../";</script>
-<script src="../assets/app.js?v=20261217a" defer></script>
+<script src="../assets/app.js?v=20261221a" defer></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-N8294W9LHR"></script>
 <script>
@@ -69,7 +69,19 @@
   </div>
 
   <div class="container prose">
-    <p class="note">آخر تحديث للبيانات: <strong data-snapshot>2026-12-17</strong>. تغطية المصدر الأصلي تنتهي عند <strong data-cutoff>2023-05</strong>، ولا يضيف الموقع أي زوج غير منشور في DDInter 2.0.</p>
+    <p class="note">آخر تحديث للبيانات: <strong data-snapshot>2026-12-21</strong>. تغطية المصدر الأصلي تنتهي عند <strong data-cutoff>2023-05</strong>، ولا يضيف الموقع أي زوج غير منشور في DDInter 2.0.</p>
+
+    <h2 id="v4-1">الإصدار 4.1: 21 ديسمبر 2026</h2>
+    <ul class="timeline">
+      <li>
+        <strong>توسيع الترجمة العربية في دليل OTC.</strong>
+        أُضيفت ترجمة آلية عبر DeepL Free لـ995 مادة نشطة إضافية إلى قاموس الترجمة (من 2,050 إلى 3,045)، فصار العرض العربي يشمل 3,113 مادة نشطة مع 68 اسمًا مأخوذة من DDInter، أي 99.1% من ورود المكونات في المنتجات. حصة الخدمة المجانية لم تسمح بترجمة الباقي، وعددُه 1,132 مادة نشطة (0.9% من الورود) تظهر بالإنجليزية موسومة «نص إنجليزي»، والنص الإنجليزي هو المرجع.
+      </li>
+      <li>
+        <strong>إعادة محاولة جلب ملصقات OTC الناقصة.</strong>
+        عُدّل <span class="ltr">scripts/fetch_otc_labels.py</span> ليعيد محاولة السجلات التي لم تُستخرج لها مقتطفات في التشغيل السابق بدل تجاهلها. أُعيد فحص 525 مجموعة، وتبيّن أن نشراتها في openFDA لا تحمل نصوصًا للأقسام الأربعة المعروضة، فبقيت بلا مقتطفات كما هي معلنة في الواجهة.
+      </li>
+    </ul>
 
     <h2 id="v4">الإصدار 4: 17 ديسمبر 2026</h2>
     <ul class="timeline">
@@ -83,7 +95,7 @@
       </li>
       <li>
         <strong>ترجمة عربية آلية.</strong>
-        تُرجمت 2,050 مادة نشطة آليًا (DeepL Free)، وهي تغطي نحو 97% من ورود المكونات في المنتجات، ورُوجعت تسميات الفئات وأشكال الاستخدام وطرق الإعطاء يدويًا. النص الإنجليزي هو المرجع، وما لم يُترجم يظهر موسومًا بأنه نص إنجليزي.
+        تُرجمت 2,050 مادة نشطة آليًا (DeepL Free)، وتغطي مع الأسماء العربية المأخوذة من DDInter نحو 97% من ورود المكونات في المنتجات، ورُوجعت تسميات الفئات وأشكال الاستخدام وطرق الإعطاء يدويًا. النص الإنجليزي هو المرجع، وما لم يُترجم يظهر موسومًا بأنه نص إنجليزي.
       </li>
       <li>
         <strong>مقتطفات من النشرة.</strong>
